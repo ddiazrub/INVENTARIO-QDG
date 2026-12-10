@@ -44,6 +44,8 @@ input[type=search],input[type=number],input[type=text],textarea{font:inherit;col
 .ln{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .ln .q{font-weight:700;text-align:right}.ln .c{text-align:right;color:var(--mute);font-size:13px}.ln .w{grid-column:1/-1;font-size:12.5px;color:var(--warn)}
 .tr{border-left:4px solid var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.panel b{font-variant-numeric:tabular-nums}.panel .row{margin-top:8px}
+.ok-banner{background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
 .warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:13.5px}
 h3{font-size:16px;margin:22px 0 6px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
@@ -76,6 +78,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 </section>
 
 <section id="secFri" hidden>
+<div class="panel" id="fState"></div>
 <div class="sum"><div><b id="fC">0</b><span>productos contados en ambas oficinas</span></div><div><b id="fT">0</b><span>traslados</span></div><div><b id="fO">0</b><span>productos a pedir</span></div><div><b id="fK">0</b><span>unidades a pedir en total</span></div></div>
 <div class="warn" id="fWarn" hidden></div>
 <div class="row"><button class="btn pri" id="bOrd">CSV orden por oficina</button><button class="btn" id="bNeg">CSV lista para Henry Schein</button><button class="btn" id="bCopy">Copiar resumen</button></div>
@@ -260,6 +263,15 @@ function renderFri(){
   const trs=P.filter(x=>x.p.toC>0||x.p.toA>0);
   let tot=0;ord.forEach(x=>{tot+=x.p.tot});
   $('fC').textContent=done.length;$('fT').textContent=trs.length;$('fO').textContent=ord.length;$('fK').textContent=fmt(tot);
+  const nA=ITEMS.filter(i=>cnt(i.c,'aux')!=null).length,nCe=ITEMS.filter(i=>cnt(i.c,'ces')!=null).length;
+  const st=$('fState');st.textContent='';
+  const t1=document.createElement('div');t1.innerHTML='<b>Auxilio:</b> '+nA+' de '+ITEMS.length+' contados &nbsp; <b>César:</b> '+nCe+' de '+ITEMS.length+' &nbsp; <b>En las dos:</b> '+done.length;st.appendChild(t1);
+  const t2=document.createElement('div');t2.className='msg';
+  t2.textContent=done.length===0?'Todavía no hay nada que calcular. Los traslados y la orden solo se calculan para productos contados en las dos oficinas. Sigue contando y vuelve aquí.':'Los traslados y la orden solo incluyen los '+done.length+' productos contados en las dos oficinas. El resto aparece abajo en "Diferidos y faltantes".';
+  st.appendChild(t2);
+  const rw=document.createElement('div');rw.className='row';
+  [['aux','Seguir contando en Auxilio'],['ces','Seguir contando en César']].forEach(([o,t])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>{setOffice(o);view('Scan')};rw.appendChild(b)});
+  st.appendChild(rw);
   const w=$('fWarn'),ws=[];const falta=P.filter(x=>x.p.state==='falta');
   if(falta.length)ws.push('Faltan '+falta.length+' productos por contar en una o ambas oficinas. No entran en el cálculo.');
   w.hidden=!ws.length;w.textContent=ws.join(' ');
@@ -277,7 +289,11 @@ function renderFri(){
   ord.forEach(x=>line(N,x.it.n,'× '+x.p.tot,(x.it.s?'HS '+x.it.s+' · ':'sin SKU · ')+x.it.p,''));
   const D=$('fDef');D.textContent='';
   P.filter(x=>x.p.state==='diferido').forEach(x=>line(D,x.it.n,'falta '+fmt(+x.p.need.toFixed(2)),x.it.c+' · menos del mínimo para pedir','',null));
-  falta.forEach(x=>line(D,x.it.n,'sin contar',x.it.c,(x.p.faltaA?'Auxilio ':'')+(x.p.faltaC?'César':''),null));
+  falta.forEach(x=>{const a=cnt(x.it.c,'aux'),c=cnt(x.it.c,'ces');let hint=null;
+    if(x.it.h){const tA=Math.ceil(x.it.h*S.cfg.share/100),tC=x.it.h-tA;
+      if(a!=null&&a<tA)hint='En Auxilio faltan '+fmt(tA-a)+' para su meta, sin contar lo que haya en César.';
+      if(c!=null&&c<tC)hint='En César faltan '+fmt(tC-c)+' para su meta, sin contar lo que haya en Auxilio.'}
+    line(D,x.it.n,'falta contar',x.it.c+' · Auxilio: '+(a==null?'—':fmt(a))+' · César: '+(c==null?'—':fmt(c)),(x.p.faltaA?'Auxilio ':'')+(x.p.faltaC?'César':''),hint)});
   if(!D.children.length)empty(D,'Nada diferido.');
 }
 $('share').onchange=()=>{S.cfg.share=Math.min(100,Math.max(0,+$('share').value||50));save();renderFri()};
@@ -315,7 +331,15 @@ function renderHist(){
     const q=document.createElement('div');q.className='q';q.textContent=fmt(r.total)+' u.';
     const s=document.createElement('div');s.className='code';s.textContent='Contó: '+(r.who||'sin nombre')+' · '+r.nOrd+' productos pedidos · '+r.nTr+' traslados · datos v'+(r.dataVer||'?');
     const b=document.createElement('button');b.className='btn';b.textContent='Descargar';b.onclick=()=>dlFile('registro_'+r.id+'.csv',recCsv(r));
-    d.append(a,q,s,b);L.appendChild(d)});
+    const b2=document.createElement('button');b2.className='btn';b2.textContent='Compartir o copiar';b2.onclick=()=>shareRec(r);
+    const bx=document.createElement('div');bx.className='row';bx.style.gridColumn='1/-1';bx.append(b,b2);
+    d.append(a,q,s,bx);L.appendChild(d)});
+}
+async function shareRec(r){
+  const m=$('hMsg');const txt='\ufeff'+recCsv(r);
+  try{const f=new File([txt],'registro_'+r.id+'.csv',{type:'text/csv'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.id});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);m.className='msg';m.textContent='Registro copiado como texto. Pégalo en un correo o mensaje para guardarlo.'}catch(e){m.className='msg bad';m.textContent='No se pudo compartir ni copiar. Usa Descargar.'}
 }
 $('bClose').onclick=()=>{
   const b=$('bClose'),m=$('hMsg'),who=$('who').value.trim();
@@ -328,7 +352,7 @@ $('bClose').onclick=()=>{
   const ord=P.filter(x=>x.p.state==='ordenar');let total=0;ord.forEach(x=>{total+=x.p.tot});
   const rec={id,date,who,total,dataVer:DATAVER,nOrd:ord.length,nTr:P.filter(x=>x.p.toC>0||x.p.toA>0).length,cfg:Object.assign({},S.cfg),rows:auditRows(P,id,date,who)};
   S.hist=[rec].concat(S.hist).slice(0,104);save();renderHist();
-  dlFile('registro_'+id+'.csv',recCsv(rec));m.className='msg';m.textContent='Semana '+id+' registrada y archivo descargado. Guárdalo en la carpeta de auditoría.';
+  dlFile('registro_'+id+'.csv',recCsv(rec));m.className='ok-banner';m.textContent='Semana '+id+' registrada. Quedó guardada abajo. Si no ves el archivo descargado, toca "Compartir o copiar" y envíatelo.';$('hist').scrollIntoView({behavior:'smooth',block:'start'});
 };
 
 $('ver').textContent='Datos del '+DATAVER;
