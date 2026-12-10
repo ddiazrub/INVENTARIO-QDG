@@ -206,7 +206,7 @@ function renderList(){
     d.append(t,p);d.onclick=()=>openItem(it);d.onkeydown=e=>{if(e.key==='Enter')openItem(it)};L.appendChild(d)});
 }
 $('q').oninput=renderList;
-$('manualGo').onclick=()=>{let v=$('manual').value.trim().toUpperCase();if(/^\d+$/.test(v))v='QDG-'+v.padStart(3,'0');const it=byCode[v];if(it){$('manual').value='';openItem(it)}else $('camMsg').textContent='No existe el código '+v+'.'};
+$('manualGo').onclick=()=>{let v=$('manual').value.trim().toUpperCase();if(/^\d+$/.test(v))v='QDG-'+v.padStart(3,'0');const it=byCode[v];if(it){$('manual').value='';openItem(it)}else $('camMsg').textContent=/^QDG-(0\d\d|100)$/.test(v)?v+' todavía no tiene producto asignado. Avísale a David.':'No existe el código '+v+'.'};
 $('manual').onkeydown=e=>{if(e.key==='Enter')$('manualGo').click()};
 
 // ---------- cámara continua ----------
@@ -214,7 +214,7 @@ let stream=null,detector=null,zxCtl=null,pauseScan=false,lastCode='',lastT=0,loo
 function onCode(raw){
   if(pauseScan)return;const c=String(raw).trim().toUpperCase(),now=Date.now();
   if(c===lastCode&&now-lastT<3000)return;lastCode=c;lastT=now;
-  const it=byCode[c];if(!it){$('camMsg').className='msg bad';$('camMsg').textContent='Código no reconocido: '+c;return}
+  const it=byCode[c];if(!it){$('camMsg').className='msg bad';$('camMsg').textContent=/^QDG-(0\d\d|100)$/.test(c)?c+' todavía no tiene producto asignado. Avísale a David.':'Código no reconocido: '+c;return}
   $('camMsg').className='msg';$('camMsg').textContent='';try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
   openItem(it);
 }
