@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inventario QDG</title>
+<meta name="claude:search" content="Aplicación de inventario para dos oficinas dentales. Escanea con la cámara en vivo el código QR de cada producto, se anota lo que queda en cada oficina y calcula traslados entre oficinas y una orden única dividida por oficina, con costos y hoja para negociar precios.">
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22Inventario%20QDG%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%7D">
+<style>
+:root{--bg:#f1f4f5;--card:#fff;--ink:#12232b;--mute:#5b6b73;--line:#d5dde0;--acc:#0b6b73;--acc-ink:#fff;--ok:#1b7a43;--warn:#a85a00;--bad:#b3261e;--sel:#e3f2f2;--f:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--m:ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1f;--card:#17262d;--ink:#e6eef1;--mute:#93a5ad;--line:#2b3d46;--acc:#4fc3cb;--acc-ink:#06262a;--ok:#5fd08a;--warn:#f0a24a;--bad:#ff8a80;--sel:#1b3a40;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--f)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;padding:9px 13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prog{font-size:13px;color:var(--mute);margin-left:auto}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;border-radius:10px;padding:11px 14px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}.btn.big{width:100%;padding:15px;font-size:16px}
+input[type=search],input[type=number],input[type=text],textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;margin:12px 0;aspect-ratio:4/3}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none}
+.cam .hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
+.msg{font-size:13.5px;color:var(--mute);margin:6px 0}.msg.bad{color:var(--bad)}
+.cat{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 0 6px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer}
+.it .t{flex:1;min-width:0}.it .n{font-weight:600}.it .s{font-size:12.5px;color:var(--mute)}
+.code{font-family:var(--m);font-size:12px;color:var(--mute)}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap;background:var(--line);color:var(--mute)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:2px solid var(--acc);border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);max-width:760px;margin:0 auto}
+.sheet h2{font-size:18px;margin:0}.sheet .code{display:block;margin:2px 0 6px}
+.step{display:flex;gap:8px;align-items:center;margin:10px 0}.step .btn{width:52px;height:52px;font-size:24px;padding:0}
+.step input{text-align:center;font-size:26px;font-weight:700;height:52px;flex:1}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.sum b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.sum span{font-size:12.5px;color:var(--mute)}
+.ln{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.ln .q{font-weight:700;text-align:right}.ln .c{text-align:right;color:var(--mute);font-size:13px}.ln .w{grid-column:1/-1;font-size:12.5px;color:var(--warn)}
+.tr{border-left:4px solid var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.panel b{font-variant-numeric:tabular-nums}.panel .row{margin-top:8px}
+.rl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:6px 0}.rl.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}.rl input{width:76px;text-align:center}.ok-banner{background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
+.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:13.5px}
+h3{font-size:16px;margin:22px 0 6px}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Inventario QDG</h1>
+<div class="row">
+<div class="seg" role="group" aria-label="Oficina"><button id="oAux" aria-pressed="true">Auxilio Mutuo</button><button id="oCes" aria-pressed="false">César González</button></div>
+<div class="seg" role="group" aria-label="Vista"><button id="vScan" aria-pressed="true">Escanear</button><button id="vList" aria-pressed="false">Lista</button><button id="vFri" aria-pressed="false">Viernes</button></div>
+<span class="prog" id="prog"></span>
+</div>
+<div class="bar"><i id="barI"></i></div>
+</header>
+
+<div class="warn" id="pinBar" hidden><b id="pinMsg"></b><br><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="Código de acceso" style="margin:8px 6px 0 0"><button id="pinGo" class="btn">Entrar</button></div>
+<p class="msg" id="syncSt" style="text-align:center;margin:4px 0"></p>
+<div class="warn" id="alertBar" hidden></div>
+<section id="secScan">
+<div class="cam" id="cam" hidden><video id="video" playsinline muted></video><div class="frame"></div><div class="hint">Apunta al QR de la etiqueta</div></div>
+<button class="btn pri big" id="camBtn" style="margin-top:12px">Encender cámara</button>
+<div class="msg" id="camMsg"></div>
+<div class="row" style="margin:10px 0"><input type="text" id="manual" placeholder="¿No lee? Escribe el código (ej. 034-C)" aria-label="Código manual" inputmode="numeric" style="flex:1"><button class="btn" id="manualGo">Abrir</button></div>
+<h3>Últimos contados</h3><div id="recent"></div>
+</section>
+
+<section id="secList" hidden>
+<input type="search" id="q" placeholder="Buscar producto o código" aria-label="Buscar" style="margin:12px 0">
+<div id="list"></div>
+</section>
+
+<section id="secFri" hidden>
+<div class="panel" id="fState"></div>
+<button class="btn pri big" id="bProcTop">Proceder con la compra</button>
+<div class="panel" id="proc" hidden></div>
+<div class="sum"><div><b id="fC">0</b><span>productos contados en ambas oficinas</span></div><div><b id="fT">0</b><span>traslados</span></div><div><b id="fO">0</b><span>productos a pedir</span></div><div><b id="fK">0</b><span>unidades a pedir en total</span></div></div>
+<div class="warn" id="fWarn" hidden></div>
+<div class="row"><button class="btn pri" id="bOrd">CSV orden por oficina</button><button class="btn" id="bNeg">CSV lista para Henry Schein</button><button class="btn" id="bCopy">Copiar resumen</button></div>
+<div class="msg" id="fMsg"></div>
+<h3>Traslados entre oficinas</h3><div id="fTr"></div>
+<h3>Orden Auxilio Mutuo</h3><div id="fA"></div>
+<h3>Orden César González</h3><div id="fCe"></div>
+<h3>Lista para Henry Schein</h3>
+<div class="msg">Productos, SKU y cantidad total de la orden. Los precios y el suplidor más barato van en el Maestro: pídeme aquí la hoja de negociación y la preparo con esos datos.</div>
+<div id="fNeg"></div>
+<h3>Diferidos y faltantes</h3><div id="fDef"></div>
+<h3>Pedidos en camino</h3>
+<div class="msg">Lo que ya pediste y todavía no llega. Mientras esté en camino, la app lo cuenta como si ya estuviera en la oficina y no lo vuelve a pedir.</div>
+<div id="onway"></div>
+<div class="panel" id="recv" hidden></div>
+<h3>Recepciones</h3>
+<div class="msg">Cada vez que completas una recepción queda guardado lo pedido, lo recibido y lo que falta.</div>
+<div id="recs"></div>
+<h3>Registro para auditoría</h3>
+<div class="msg">Cada vez que procedes con una compra se guarda una copia fija: conteo de cada oficina, traslados, orden y quién la hizo. No se puede editar.</div>
+<div class="msg" id="hMsg"></div>
+<div id="hist"></div>
+<details><summary>Compartir conteo entre teléfonos</summary>
+<p class="msg">Si cada oficina cuenta en su propio teléfono: copia el conteo de esta oficina, envíalo por mensaje y pégalo en el otro teléfono.</p>
+<div class="row"><button class="btn" id="bExp">Copiar conteo de esta oficina</button></div>
+<textarea id="imp" rows="3" placeholder="Pega aquí el conteo de la otra oficina" style="margin-top:8px"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn" id="bImp">Importar</button></div><div class="msg" id="iMsg"></div></details>
+<details><summary>Reglas del cálculo</summary>
+<div class="row" style="margin:8px 0"><label for="share">Meta de Auxilio (% de la cantidad por orden)</label><input type="number" id="share" min="0" max="100" step="5" style="width:90px"></div>
+<div class="row"><label for="minp">Mínimo para pedir (% de la meta)</label><input type="number" id="minp" min="0" max="100" step="5" style="width:90px"></div>
+<p class="msg">Meta = cantidad por orden de 4 meses del Maestro, repartida entre oficinas. Primero se cubren faltantes con traslados. Lo que falte se pide en unidades completas. No se pide si lo que falta es menos que el mayor entre el mínimo y media unidad de compra, salvo productos de uso alto.</p>
+<button class="btn" id="bReset">Borrar todos los conteos</button></details>
+</section>
+<p style="text-align:center"><button class="btn" id="bSyncNow">Sincronizar ahora</button></p>
+<p class="msg" id="ver" style="text-align:center;margin-top:30px"></p>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+<h2 id="sName"></h2><span class="code" id="sCode"></span><div class="msg" id="sInfo"></div>
+<label for="qty" class="msg">Cantidad que queda en <b id="sOff"></b> (unidades de compra, admite ½)</label>
+<div class="step"><button class="btn" id="minus" aria-label="Restar uno">−</button><input type="number" id="qty" inputmode="decimal" min="0" step="0.5"><button class="btn" id="plus" aria-label="Sumar uno">+</button></div>
+<div class="row"><button class="btn pri" id="save" style="flex:1">Guardar y seguir</button><button class="btn" id="cancel">Cancelar</button></div>
+</div>
+<script>
+const CFG={share:50,minp:10};
+function half(x){return Math.floor(x*2+1e-9)/2}
+// Pure planning for one product. A, C = counted quantities (null = not counted).
+function plan(it,A,C,cfg){
+  if(!it.h)return{state:'sin-meta'};
+  const tA=Math.ceil(it.h*cfg.share/100), tC=it.h-tA;
+  let parcial=false;
+  if(A==null||C==null){
+    if(!cfg.partial||(A==null&&C==null))return{state:'falta',faltaA:A==null,faltaC:C==null};
+    parcial=true; if(A==null)A=tA; else C=tC;   // la oficina sin contar se toma en su meta: sin faltante ni traslado
+  }
+  const dA=Math.max(0,tA-A), dC=Math.max(0,tC-C), sA=Math.max(0,A-tA), sC=Math.max(0,C-tC);
+  const toC=half(Math.min(dC,sA)), toA=half(Math.min(dA,sC));
+  const remA=dA-toA, remC=dC-toC, need=remA+remC;
+  const thr=Math.max(it.h*cfg.minp/100,0.5);
+  let ordA=0,ordC=0,state='ok';
+  if(need>0){
+    if(need>=thr-1e-9||it.a){
+      // unidades completas, repartidas: redondear hacia arriba el total y asignar a la oficina con mayor faltante
+      const tot=Math.ceil(need-1e-9);
+      ordA=Math.min(tot,Math.ceil(remA-1e-9)); ordC=tot-ordA;
+      if(remA>0&&ordA===0)ordA=0;
+      state='ordenar';
+    } else state='diferido';
+  }
+  return{state,parcial,tA,tC,toC,toA,remA,remC,need,ordA,ordC,tot:ordA+ordC,over:(ordA+ordC)-need};
+}
+if(typeof module!=='undefined')module.exports={plan,half};
+
+const EMBED={"version": "2026-12-10", "items": [{"c": "QDG-001", "n": "Guantes Nitrilo Small", "p": "Master 2,000 unidades", "cat": "Protección personal", "h": 3.0, "a": 1, "s": ""}, {"c": "QDG-002", "n": "Guantes Nitrilo Medium", "p": "Master 2,000 unidades", "cat": "Protección personal", "h": 6.0, "a": 1, "s": ""}, {"c": "QDG-003", "n": "Guantes Nitrilo Large", "p": "Master 2,000 unidades", "cat": "Protección personal", "h": 3.0, "a": 1, "s": ""}, {"c": "QDG-004", "n": "Mascarillas Level 3", "p": "Caja / B50", "cat": "Protección personal", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-005", "n": "Batas largas o cortas", "p": "Paquete de 10 (Valumax)", "cat": "Protección personal", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-006", "n": "Metricide / Glutaldeído", "p": "1 galón (CIDEX)", "cat": "Limpieza y desinfección", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-007", "n": "CaviWipes", "p": "Pote", "cat": "Limpieza y desinfección", "h": 24.0, "a": 0, "s": ""}, {"c": "QDG-008", "n": "Alcohol Isopropílico 70%", "p": "1 galón", "cat": "Limpieza y desinfección", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-009", "n": "Bolsas de esterilizar", "p": "3½ x 5\" — paquete/200", "cat": "Esterilización", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-010", "n": "Prophy Angles", "p": "Caja / B100", "cat": "Preventivo", "h": 12.0, "a": 0, "s": ""}, {"c": "QDG-011", "n": "Prophy Paste", "p": "Jar", "cat": "Preventivo", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-012", "n": "Bite Wing Taps", "p": "Caja / B500", "cat": "Diagnóstico", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-013", "n": "Servilletas baberos (Gris)", "p": "Paquete", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-014", "n": "Cotton Rolls", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-015", "n": "Cotton Swab", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-016", "n": "Tray Covers (Pink)", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-017", "n": "Salivadores Clear", "p": "Paquete / B100", "cat": "Desechables de operatorio", "h": 30.0, "a": 1, "s": ""}, {"c": "QDG-018", "n": "Vasos 5 oz", "p": "Caja 1,000 (grises)", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-019", "n": "ATP (papel articular)", "p": "Caja / B200", "cat": "Prostodoncia", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-020", "n": "Fluoruro", "p": "17 oz", "cat": "Preventivo", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-021", "n": "Agujas 30 Short", "p": "Caja", "cat": "Anestesia y agujas", "h": 12.0, "a": 1, "s": ""}, {"c": "QDG-022", "n": "Agujas 27/28 Long", "p": "Caja", "cat": "Anestesia y agujas", "h": 12.0, "a": 1, "s": ""}, {"c": "QDG-023", "n": "Itena Cemento Total CRAM", "p": "Jeringa", "cat": "Restaurativa", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-024", "n": "Itena Reflectys Composite", "p": "Unidad", "cat": "Restaurativa", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-025", "n": "Angelus Bio-C Temp 2g", "p": "Unidad / 2g", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-026", "n": "Alginato Cromopan Fast", "p": "1 libra", "cat": "Prostodoncia", "h": 9.0, "a": 1, "s": ""}, {"c": "QDG-027", "n": "Guttapercha Points 35/.04", "p": "Caja / 60 unidades", "cat": "Endodoncia", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-028", "n": "Dycal", "p": "Unidad", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-029", "n": "Piedra amarilla", "p": "Unidad", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-030", "n": "Resinas A1", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-031", "n": "Resinas A2", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-032", "n": "Resinas A3.5", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-033", "n": "Bonding", "p": "5 ml", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-034", "n": "Lidocaine HCL 2% + EPI 1:100", "p": "Caja / B50", "cat": "Anestesia y agujas", "h": 20.0, "a": 0, "s": "4651205"}, {"c": "QDG-035", "n": "Orabloc 4% W/EPI 1:100,000", "p": "Caja / B50", "cat": "Anestesia y agujas", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-036", "n": "Hi-Vac evacuadores 2 en 1", "p": "Bolsa / 100", "cat": "Desechables de operatorio", "h": 14.0, "a": 0, "s": ""}, {"c": "QDG-037", "n": "Espejos N.5 plano", "p": "Paquete / 12", "cat": "Instrumental", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-038", "n": "Fresa FG245 carburo", "p": "Unidad", "cat": "Restaurativa", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-039", "n": "Pouches de autoclave 3½ x 9\"", "p": "Caja / 200", "cat": "Esterilización", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-040", "n": "Tape de autoclave", "p": "Rollo", "cat": "Esterilización", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-041", "n": "Ortho Stone", "p": "Caja 50 lb", "cat": "Laboratorio", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-042", "n": "Crosstex Proback aqua", "p": "Unidad", "cat": "Desechables de operatorio", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-043", "n": "Light body (impresión)", "p": "Unidad", "cat": "Prostodoncia", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-044", "n": "Blu-Mousse Automix", "p": "Caja / 2 cartuchos", "cat": "Prostodoncia", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-045", "n": "Clinpro 5000 vanilla mint", "p": "Tubo 4 oz", "cat": "Preventivo", "h": 14.0, "a": 0, "s": ""}, {"c": "QDG-046", "n": "Evacuation system cleaner", "p": "Galón", "cat": "Limpieza y desinfección", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-047", "n": "Cubetas de foam (fluoruro)", "p": "Paquete / 500", "cat": "Preventivo", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-048", "n": "Matrix bands Tofflemire, acero", "p": "Paquete / 144", "cat": "Restaurativa", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-049", "n": "Resina NexComp A2", "p": "Unidad", "cat": "Restaurativa", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-050", "n": "Desinfectante de superficie", "p": "Galón", "cat": "Limpieza y desinfección", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-051", "n": "Toalla de papel 6/800", "p": "Caja", "cat": "Limpieza y desinfección", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-052", "n": "Papel higiénico 96/500", "p": "Caja", "cat": "Limpieza y desinfección", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-053", "n": "Putty (impresión)", "p": "Express STD Putty (base + catalizador)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-054", "n": "Coronas prefabricadas (por medida)", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-055", "n": "Protemp", "p": "Protemp 4, cartucho (A1/A2/A3)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-056", "n": "Cemento temporero", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-057", "n": "Cemento final de coronas (RelyX)", "p": "RelyX U200 Automix, jeringa (A2)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-058", "n": "Kooliner", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-059", "n": "Coe-Soft", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-060", "n": "Coe-Comfort", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-061", "n": "PIP (pasta indicadora de presión)", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-062", "n": "Quick Check", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}]};
+let ITEMS=EMBED.items,DATAVER=EMBED.version,byCode={};
+function setItems(o){ITEMS=o.items;DATAVER=o.version;byCode=Object.fromEntries(ITEMS.map(i=>[i.c,i]))}
+setItems(EMBED);
+try{const c=JSON.parse(localStorage.getItem('qdg_data')||'null');if(c&&c.version>EMBED.version&&Array.isArray(c.items))setItems(c)}catch(e){}
+const KEY='qdg_v2', $=id=>document.getElementById(id);
+const OFF={aux:'Auxilio Mutuo',ces:'César González'};
+let S={counts:{},stamps:{},orders:[],receipts:[],cfg:{share:50,minp:10},office:'aux',recent:[],hist:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(S,r)}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{persist();if(window.schedSync)schedSync()};
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+const cnt=(c,o)=>{const r=S.counts[c];return r&&r[o]!=null?r[o]:null};
+const STALE=35;
+function age(c,o){const t=(S.stamps||{})[c+'|'+o];return t?Math.floor((Date.now()-t)/86400000):null}
+function incoming(c,o){let n=0;(S.orders||[]).forEach(r=>{if(!r.received){const l=r.lines.find(x=>x.c===c);if(l)n+=o==='aux'?l.A:l.C}});return n}
+function ecnt(c,o){const v=cnt(c,o);return v==null?null:v+incoming(c,o)}
+const big=it=>/master|50 lb|1,000|galón/i.test(it.p);
+function plans(partial){const cfg=Object.assign({},S.cfg,{partial:!!partial});return ITEMS.map(it=>({it,p:plan(it,ecnt(it.c,'aux'),ecnt(it.c,'ces'),cfg)}))}
+
+// ---------- vistas ----------
+function view(v){
+  ['Scan','List','Fri'].forEach(x=>{$('sec'+x).hidden=x!==v;$('v'+x).setAttribute('aria-pressed',x===v)});
+  if(v!=='Scan')stopCam();
+  if(v==='List')renderList();if(v==='Fri')renderFri();
+}
+$('vScan').onclick=()=>view('Scan');$('vList').onclick=()=>view('List');$('vFri').onclick=()=>view('Fri');
+function setOffice(o){S.office=o;save();$('oAux').setAttribute('aria-pressed',o==='aux');$('oCes').setAttribute('aria-pressed',o==='ces');progress();renderRecent();if(!$('secList').hidden)renderList()}
+$('oAux').onclick=()=>setOffice('aux');$('oCes').onclick=()=>setOffice('ces');
+function progress(){const n=ITEMS.filter(i=>cnt(i.c,S.office)!=null).length;$('prog').textContent=n+' de '+ITEMS.length+' contados';$('barI').style.width=(100*n/ITEMS.length)+'%'}
+
+// ---------- hoja de conteo ----------
+let cur=null;
+function openItem(it){
+  cur=it;pauseScan=true;
+  $('sName').textContent=it.n;$('sCode').textContent=it.c+' · '+it.p;$('sOff').textContent=OFF[S.office];
+  const o=S.office==='aux'?'ces':'aux', ov=cnt(it.c,o);
+  const meta=it.h?Math.ceil(it.h*(S.office==='aux'?S.cfg.share:100-S.cfg.share)/100):null;
+  $('sInfo').textContent=(meta!=null?'Meta aquí: '+meta+'. ':'Sin meta definida. ')+(ov!=null?OFF[o]+' tiene '+fmt(ov)+'.':OFF[o]+': sin contar.');
+  const v=cnt(it.c,S.office);$('qty').value=v==null?'':v;$('sheet').hidden=false;
+  setTimeout(()=>{$('qty').focus();$('qty').select()},50);
+}
+function closeSheet(){$('sheet').hidden=true;cur=null;setTimeout(()=>{pauseScan=false;lastCode=''},600)}
+$('save').onclick=()=>{
+  if(!cur)return;const raw=$('qty').value;if(raw===''){$('qty').focus();return}
+  const v=Math.max(0,Math.round(parseFloat(raw)*2)/2);if(isNaN(v))return;
+  (S.counts[cur.c]=S.counts[cur.c]||{})[S.office]=v;(S.stamps=S.stamps||{})[cur.c+'|'+S.office]=Date.now();
+  S.recent=[{c:cur.c,o:S.office,v},...S.recent.filter(r=>!(r.c===cur.c&&r.o===S.office))].slice(0,12);
+  save();progress();renderRecent();if(!$('secList').hidden)renderList();closeSheet();
+};
+$('qty').onkeydown=e=>{if(e.key==='Enter')$('save').click()};
+$('cancel').onclick=closeSheet;
+$('plus').onclick=()=>{$('qty').value=(parseFloat($('qty').value)||0)+1};
+$('minus').onclick=()=>{$('qty').value=Math.max(0,(parseFloat($('qty').value)||0)-1)};
+function renderRecent(){
+  const L=$('recent');L.textContent='';const rs=S.recent.filter(r=>r.o===S.office);
+  if(!rs.length){L.innerHTML='<p class="msg">Todavía no has contado nada en esta oficina.</p>';return}
+  rs.forEach(r=>{const it=byCode[r.c];const d=document.createElement('div');d.className='it';
+    const t=document.createElement('div');t.className='t';const n=document.createElement('div');n.className='n';n.textContent=it.n;const s=document.createElement('div');s.className='s';s.textContent=it.c;t.append(n,s);
+    const p=document.createElement('span');p.className='pill ok';p.textContent=fmt(r.v);d.append(t,p);d.onclick=()=>openItem(it);L.appendChild(d)});
+}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase(),L=$('list');L.textContent='';let last='';
+  ITEMS.forEach(it=>{
+    if(q&&!(it.n.toLowerCase().includes(q)||it.c.toLowerCase().includes(q)))return;
+    if(it.cat!==last){last=it.cat;const h=document.createElement('div');h.className='cat';h.textContent=it.cat||'Otros';L.appendChild(h)}
+    const d=document.createElement('div');d.className='it';d.tabIndex=0;
+    const t=document.createElement('div');t.className='t';const n=document.createElement('div');n.className='n';n.textContent=it.n;
+    const s=document.createElement('div');s.className='s';s.textContent=it.p+' · '+it.c;t.append(n,s);
+    const v=cnt(it.c,S.office);const p=document.createElement('span');const ag=v==null?null:age(it.c,S.office);p.className='pill'+(v!=null?' ok':'');p.textContent=v==null?'sin contar':fmt(v)+(ag>0?' · hace '+ag+' d':'');if(ag>=STALE){p.style.background='color-mix(in srgb,var(--warn) 20%,transparent)';p.style.color='var(--warn)'}
+    d.append(t,p);d.onclick=()=>openItem(it);d.onkeydown=e=>{if(e.key==='Enter')openItem(it)};L.appendChild(d)});
+}
+$('q').oninput=renderList;
+$('manualGo').onclick=()=>{const it=resolve($('manual').value,$('camMsg'));if(it){$('manual').value='';openItem(it)}};
+$('manual').onkeydown=e=>{if(e.key==='Enter')$('manualGo').click()};
+
+// ---------- cámara continua ----------
+let stream=null,detector=null,zxCtl=null,pauseScan=false,lastCode='',lastT=0,looping=false;
+function parseCode(raw){const m=String(raw).trim().toUpperCase().match(/^(?:QDG-)?(\d{1,3})(?:-([AC]))?$/);if(!m)return null;return{base:'QDG-'+m[1].padStart(3,'0'),off:m[2]==='A'?'aux':m[2]==='C'?'ces':null}}
+function resolve(raw,msgEl){
+  const p=parseCode(raw);if(!p){msgEl.className='msg bad';msgEl.textContent='Código no reconocido: '+String(raw).slice(0,30);return null}
+  const it=byCode[p.base];
+  if(!it){msgEl.className='msg bad';msgEl.textContent=(+p.base.slice(4)<=100?p.base+' todavía no tiene producto asignado. Avísale a David.':'No existe el código '+p.base+'.');return null}
+  msgEl.className='msg';msgEl.textContent='';
+  if(p.off&&p.off!==S.office)setOffice(p.off);
+  return it;
+}
+function onCode(raw){
+  if(pauseScan)return;const c=String(raw).trim().toUpperCase(),now=Date.now();
+  if(c===lastCode&&now-lastT<3000)return;lastCode=c;lastT=now;
+  const it=resolve(c,$('camMsg'));if(!it)return;
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+  openItem(it);
+}
+function loadZX(){return new Promise((res,rej)=>{if(window.ZXing)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function startCam(){
+  $('camMsg').className='msg';$('camMsg').textContent='Encendiendo cámara…';
+  try{
+    $('cam').hidden=false;const v=$('video');
+    if('BarcodeDetector' in window){
+      detector=new BarcodeDetector({formats:['qr_code','code_128']});
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+      v.srcObject=stream;await v.play();looping=true;(async function loop(){if(!looping)return;if(!pauseScan){try{const r=await detector.detect(v);if(r.length)onCode(r[0].rawValue)}catch(e){}}setTimeout(loop,150)})();
+    }else{
+      await loadZX();const rd=new ZXing.BrowserMultiFormatReader();
+      zxCtl=await rd.decodeFromConstraints({video:{facingMode:'environment'}},v,(res)=>{if(res)onCode(res.getText())});
+    }
+    $('camBtn').textContent='Apagar cámara';$('camMsg').textContent='';
+  }catch(e){stopCam();$('camMsg').className='msg bad';$('camMsg').textContent='No pude abrir la cámara. Revisa el permiso del navegador, o usa el código manual o la Lista.'}
+}
+function stopCam(){looping=false;try{zxCtl&&zxCtl.stop()}catch(e){}zxCtl=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').hidden=true;$('camBtn').textContent='Encender cámara'}
+$('camBtn').onclick=()=>{$('cam').hidden&&!stream&&!zxCtl?startCam():stopCam()};
+
+// ---------- viernes ----------
+const csvq=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+function dlFile(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function line(parent,left,q,sub,c,warn,cls){const d=document.createElement('div');d.className='ln'+(cls?' '+cls:'');
+  const a=document.createElement('div');a.style.fontWeight='600';a.textContent=left;const b=document.createElement('div');b.className='q';b.textContent=q;
+  const s=document.createElement('div');s.className='code';s.textContent=sub;const e=document.createElement('div');e.className='c';e.textContent=c;d.append(a,b,s,e);
+  if(warn){const w=document.createElement('div');w.className='w';w.textContent=warn;d.appendChild(w)}parent.appendChild(d)}
+function empty(parent,t){const p=document.createElement('p');p.className='msg';p.textContent=t;parent.appendChild(p)}
+function renderFri(){
+  $('share').value=S.cfg.share;$('minp').value=S.cfg.minp;
+  const P=plans(),ord=P.filter(x=>x.p.state==='ordenar'),done=P.filter(x=>x.p.state!=='falta'&&x.p.state!=='sin-meta');
+  const trs=P.filter(x=>x.p.toC>0||x.p.toA>0);
+  let tot=0;ord.forEach(x=>{tot+=x.p.tot});
+  $('fC').textContent=done.length;$('fT').textContent=trs.length;$('fO').textContent=ord.length;$('fK').textContent=fmt(tot);
+  const nA=ITEMS.filter(i=>cnt(i.c,'aux')!=null).length,nCe=ITEMS.filter(i=>cnt(i.c,'ces')!=null).length;
+  const st=$('fState');st.textContent='';
+  const t1=document.createElement('div');t1.innerHTML='<b>Auxilio:</b> '+nA+' de '+ITEMS.length+' contados &nbsp; <b>César:</b> '+nCe+' de '+ITEMS.length+' &nbsp; <b>En las dos:</b> '+done.length;st.appendChild(t1);
+  const t2=document.createElement('div');t2.className='msg';
+  t2.textContent=done.length===0?'Todavía no hay nada que calcular. Los traslados y la orden solo se calculan para productos contados en las dos oficinas. Sigue contando y vuelve aquí.':'Los traslados y la orden solo incluyen los '+done.length+' productos contados en las dos oficinas. El resto aparece abajo en "Diferidos y faltantes".';
+  st.appendChild(t2);
+  const rw=document.createElement('div');rw.className='row';
+  [['aux','Seguir contando en Auxilio'],['ces','Seguir contando en César']].forEach(([o,t])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>{setOffice(o);view('Scan')};rw.appendChild(b)});
+  st.appendChild(rw);
+  const w=$('fWarn'),ws=[];const falta=P.filter(x=>x.p.state==='falta');
+  if(falta.length)ws.push('Faltan '+falta.length+' productos por contar en una o ambas oficinas. No entran en el cálculo.');
+  w.hidden=!ws.length;w.textContent=ws.join(' ');
+  const T=$('fTr');T.textContent='';
+  if(!trs.length)empty(T,'No hay traslados por ahora.');
+  trs.forEach(x=>{const p=x.p;if(p.toC>0)line(T,x.it.n,'Auxilio → César: '+fmt(p.toC),x.it.c+' · '+x.it.p,'',null,'tr');if(p.toA>0)line(T,x.it.n,'César → Auxilio: '+fmt(p.toA),x.it.c+' · '+x.it.p,'',null,'tr')});
+  [['fA','ordA','Auxilio'],['fCe','ordC','César']].forEach(([id,k])=>{
+    const L=$(id);L.textContent='';let sub=0,n=0;
+    ord.filter(x=>x.p[k]>0).sort((a,b)=>(a.it.cat||'').localeCompare(b.it.cat||'')).forEach(x=>{n++;sub+=x.p[k];
+      line(L,x.it.n,'× '+x.p[k],x.it.c+' · '+x.it.p,'',big(x.it)&&x.p.over>0?'Presentación grande: pides '+fmt(x.p.tot)+' y faltaban '+fmt(x.p.need)+'. Confirma antes de pedir.':null)});
+    if(!n)empty(L,'Nada que pedir.');else empty(L,'Total de unidades: '+fmt(sub));
+  });
+  const N=$('fNeg');N.textContent='';
+  if(!ord.length)empty(N,'Cuenta los productos para ver la lista.');
+  ord.forEach(x=>line(N,x.it.n,'× '+x.p.tot,(x.it.s?'HS '+x.it.s+' · ':'sin SKU · ')+x.it.p,''));
+  const D=$('fDef');D.textContent='';
+  P.filter(x=>x.p.state==='diferido').forEach(x=>line(D,x.it.n,'falta '+fmt(+x.p.need.toFixed(2)),x.it.c+' · menos del mínimo para pedir','',null));
+  falta.forEach(x=>{const a=cnt(x.it.c,'aux'),c=cnt(x.it.c,'ces');let hint=null;
+    if(x.it.h){const tA=Math.ceil(x.it.h*S.cfg.share/100),tC=x.it.h-tA;
+      if(a!=null&&a<tA)hint='En Auxilio faltan '+fmt(tA-a)+' para su meta, sin contar lo que haya en César.';
+      if(c!=null&&c<tC)hint='En César faltan '+fmt(tC-c)+' para su meta, sin contar lo que haya en Auxilio.'}
+    line(D,x.it.n,'falta contar',x.it.c+' · Auxilio: '+(a==null?'—':fmt(a))+' · César: '+(c==null?'—':fmt(c)),(x.p.faltaA?'Auxilio ':'')+(x.p.faltaC?'César':''),hint)});
+  if(!D.children.length)empty(D,'Nada diferido.');
+  renderHist();
+}
+$('share').onchange=()=>{S.cfg.share=Math.min(100,Math.max(0,+$('share').value||50));save();renderFri()};
+$('minp').onchange=()=>{S.cfg.minp=Math.min(100,Math.max(0,+$('minp').value||10));save();renderFri()};
+const today=()=>new Date().toISOString().slice(0,10);
+$('bOrd').onclick=()=>{const P=plans().filter(x=>x.p.state==='ordenar');
+  const rows=[['Código','SKU Henry Schein','Producto','Presentación','Pedir Auxilio','Pedir César','Total']];
+  P.forEach(x=>rows.push([x.it.c,x.it.s,x.it.n,x.it.p,x.p.ordA,x.p.ordC,x.p.tot]));
+  dlFile('orden_'+today()+'.csv',rows.map(r=>r.map(csvq).join(',')).join('\n'));$('fMsg').textContent='Archivo descargado.'};
+$('bNeg').onclick=()=>{const P=plans().filter(x=>x.p.state==='ordenar');
+  const rows=[['Código','SKU Henry Schein','Producto','Presentación','Cantidad total']];
+  P.forEach(x=>rows.push([x.it.c,x.it.s,x.it.n,x.it.p,x.p.tot]));
+  dlFile('lista_HenrySchein_'+today()+'.csv',rows.map(r=>r.map(csvq).join(',')).join('\n'));$('fMsg').textContent='Archivo descargado.'};
+$('bCopy').onclick=async()=>{const P=plans(),o=P.filter(x=>x.p.state==='ordenar');
+  let t='TRASLADOS\n';P.forEach(x=>{if(x.p.toC>0)t+='Auxilio → César: '+fmt(x.p.toC)+' × '+x.it.n+'\n';if(x.p.toA>0)t+='César → Auxilio: '+fmt(x.p.toA)+' × '+x.it.n+'\n'});
+  [['AUXILIO','ordA'],['CÉSAR','ordC']].forEach(([n,k])=>{t+='\nORDEN '+n+'\n';o.filter(x=>x.p[k]>0).forEach(x=>t+=x.p[k]+' × '+x.it.n+' ('+x.it.p+')\n')});
+  try{await navigator.clipboard.writeText(t);$('fMsg').textContent='Resumen copiado.'}catch(e){$('fMsg').textContent='No se pudo copiar.'}};
+$('bExp').onclick=async()=>{const o={};ITEMS.forEach(i=>{const v=cnt(i.c,S.office);if(v!=null)o[i.c]=v});const t='QDG1:'+S.office+':'+btoa(JSON.stringify(o));
+  try{await navigator.clipboard.writeText(t);$('iMsg').textContent='Conteo copiado. Pégalo en el otro teléfono.'}catch(e){$('imp').value=t;$('iMsg').textContent='Copia el texto de la caja de abajo.'}};
+$('bImp').onclick=()=>{try{const m=$('imp').value.trim().match(/^QDG1:(aux|ces):(.+)$/);if(!m)throw 0;const o=JSON.parse(atob(m[2]));let n=0;
+  Object.keys(o).forEach(c=>{if(byCode[c]){(S.counts[c]=S.counts[c]||{})[m[1]]=o[c];n++}});save();progress();renderFri();$('iMsg').textContent='Importados '+n+' conteos de '+OFF[m[1]]+'.'}catch(e){$('iMsg').textContent='El texto no es un conteo válido.'}};
+$('bReset').onclick=()=>{if($('bReset').dataset.s){S.counts={};S.recent=[];save();progress();renderFri();renderRecent();$('bReset').textContent='Borrar todos los conteos';delete $('bReset').dataset.s}else{$('bReset').dataset.s=1;$('bReset').textContent='Toca otra vez para confirmar'}};
+
+// ---------- registro de auditoría ----------
+const AUD_H=['Registro','Fecha','Responsable','Código','SKU Henry Schein','Producto','Presentación','Cantidad por orden (meta total)','Meta Auxilio','Meta César','Conteo Auxilio','Conteo César','Traslado Auxilio→César','Traslado César→Auxilio','En camino Auxilio','En camino César','Pedir Auxilio','Pedir César','Total a pedir','Estado'];
+function auditRows(P,id,date,who){
+  return P.filter(x=>x.p.state!=='sin-meta').map(x=>{const p=x.p,it=x.it;
+    return [id,date,who,it.c,it.s,it.n,it.p,it.h,p.tA==null?'':p.tA,p.tC==null?'':p.tC,cnt(it.c,'aux')==null?'':cnt(it.c,'aux'),cnt(it.c,'ces')==null?'':cnt(it.c,'ces'),p.toC||0,p.toA||0,incoming(it.c,'aux'),incoming(it.c,'ces'),p.ordA||0,p.ordC||0,p.tot||0,p.state+(p.parcial?' (parcial)':'')]});
+}
+function recCsv(r){return [AUD_H].concat(r.rows).map(x=>x.map(csvq).join(',')).join('\n')}
+function renderHist(){renderOnway();
+  const L=$('hist');L.textContent='';if(!S.hist.length){empty(L,'Todavía no hay semanas registradas en este teléfono.');return}
+  S.hist.forEach((r,i)=>{r.total=r.total||0;const d=document.createElement('div');d.className='ln';
+    const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date;
+    const q=document.createElement('div');q.className='q';q.textContent=fmt(r.total)+' u.';
+    const s=document.createElement('div');s.className='code';s.textContent='Contó: '+(r.who||'sin nombre')+' · '+r.nOrd+' productos pedidos · '+r.nTr+' traslados · datos v'+(r.dataVer||'?');
+    const b=document.createElement('button');b.className='btn';b.textContent='Descargar';b.onclick=()=>dlFile('registro_'+r.id+'.csv',recCsv(r));
+    const b2=document.createElement('button');b2.className='btn';b2.textContent='Compartir o copiar';b2.onclick=()=>shareRec(r);
+    const bx=document.createElement('div');bx.className='row';bx.style.gridColumn='1/-1';bx.append(b,b2);
+    d.append(a,q,s,bx);L.appendChild(d)});
+}
+async function shareRec(r){
+  const m=$('hMsg');const txt='\ufeff'+recCsv(r);
+  try{const f=new File([txt],'registro_'+r.id+'.csv',{type:'text/csv'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.id});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);m.className='msg';m.textContent='Registro copiado como texto. Pégalo en un correo o mensaje para guardarlo.'}catch(e){m.className='msg bad';m.textContent='No se pudo compartir ni copiar. Usa Descargar.'}
+}
+
+// ---------- proceder con la compra ----------
+let procPartial=false;
+function renderOnway(){
+  const L=$('onway');L.textContent='';const os=(S.orders||[]).filter(r=>!r.received);
+  if(!os.length){empty(L,'No hay pedidos en camino.')}
+  os.forEach(r=>{const d=document.createElement('div');d.className='ln';
+    const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date+(r.partial?' · recibido parcial':'');
+    const q=document.createElement('div');q.className='q';q.textContent=r.lines.length+' por llegar';
+    const s=document.createElement('div');s.className='code';s.textContent=r.lines.map(l=>l.n+' ×'+(l.A+l.C)).slice(0,4).join(', ')+(r.lines.length>4?'…':'');
+    const bx=document.createElement('div');bx.className='row';bx.style.gridColumn='1/-1';
+    const b=document.createElement('button');b.className='btn pri';b.textContent='Recibir pedido';b.onclick=()=>openRecv(r.id);
+    bx.appendChild(b);d.append(a,q,s,bx);L.appendChild(d)});
+  renderAlert();renderRecs();
+}
+function renderAlert(){
+  const bar=$('alertBar'),msgs=[];
+  (S.orders||[]).filter(r=>!r.received).forEach(r=>{
+    const days=Math.floor((Date.now()-new Date(r.date+'T12:00:00').getTime())/86400000);
+    if(r.partial)msgs.push('Pedido '+r.id+': faltan por llegar '+r.lines.length+' productos ('+r.lines.slice(0,3).map(l=>l.n+' ×'+(l.A+l.C)).join(', ')+(r.lines.length>3?'…':'')+').');
+    else if(days>=14)msgs.push('Pedido '+r.id+' lleva '+days+' días sin recibirse.')});
+  bar.hidden=!msgs.length;bar.textContent='';
+  msgs.forEach(t=>{const d=document.createElement('div');d.textContent=t;bar.appendChild(d)});
+  if(msgs.length){const b=document.createElement('button');b.className='btn';b.style.marginTop='6px';b.textContent='Ver pedidos en camino';b.onclick=()=>{view('Fri');$('onway').scrollIntoView({behavior:'smooth'})};bar.appendChild(b)}
+}
+function renderRecs(){
+  const L=$('recs');L.textContent='';const rs=S.receipts||[];
+  if(!rs.length){empty(L,'Todavía no hay recepciones registradas.');return}
+  rs.forEach(r=>{const d=document.createElement('div');d.className='ln';
+    const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date;
+    const q=document.createElement('div');q.className='q';q.textContent=r.nPend?(r.nPend+' pendientes'):'completo';
+    const s=document.createElement('div');s.className='code';s.textContent='Pedido '+r.orderId+' · recibió: '+(r.who||'sin nombre');
+    const bx=document.createElement('div');bx.className='row';bx.style.gridColumn='1/-1';
+    const b=document.createElement('button');b.className='btn';b.textContent='Descargar';b.onclick=()=>dlFile('recepcion_'+r.id+'.csv',recvCsv(r));
+    const b2=document.createElement('button');b2.className='btn';b2.textContent='Compartir o copiar';b2.onclick=()=>shareText('recepcion_'+r.id+'.csv',recvCsv(r));
+    bx.append(b,b2);d.append(a,q,s,bx);L.appendChild(d)});
+}
+const RECV_H=['Recepción','Fecha','Recibió','Pedido','Código','Producto','Pedido (unidades)','Recibido','A Auxilio','A César','Pendiente','Estado'];
+function recvCsv(r){return [RECV_H].concat(r.rows).map(x=>x.map(csvq).join(',')).join('\\n')}
+async function shareText(name,csv){const m=$('hMsg');const txt='\\ufeff'+csv;
+  try{const f=new File([txt],name,{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);m.className='msg';m.textContent='Copiado como texto. Pégalo en un correo o mensaje.'}catch(e){m.className='msg bad';m.textContent='No se pudo compartir ni copiar. Usa Descargar.'}}
+function openRecv(orderId){
+  const r=S.orders.find(o=>o.id===orderId);if(!r)return;
+  const box=$('recv');box.hidden=false;box.textContent='';let forced=false;
+  const t=document.createElement('div');t.innerHTML='<b>Recibir pedido '+r.id+'</b>';box.appendChild(t);
+  const m=document.createElement('div');m.className='msg';m.textContent='Toca "Llegó" en cada producto que recibes. Si llegó una cantidad distinta, cámbiala. Lo que no marques quedará pendiente con alerta.';box.appendChild(m);
+  const st=r.lines.map(l=>({l,ok:false,a:l.A,c:l.C}));
+  const rowsEl=[];
+  const half2=x=>Math.round(x*2)/2;
+  function suggest(l,total){
+    const it=byCode[l.c];const tA=it&&it.h?Math.ceil(it.h*S.cfg.share/100):0,tC=it&&it.h?it.h-tA:0;
+    const pct=(o,t)=>{const v=cnt(l.c,o);return v==null||!t?1:v/t};
+    const first=pct('aux',tA)<=pct('ces',tC)?'aux':'ces';
+    const want={aux:l.A,ces:l.C};let got={aux:0,ces:0};let left=total;
+    [first,first==='aux'?'ces':'aux'].forEach(o=>{const x=Math.min(want[o],left);got[o]=x;left-=x});
+    if(left>0)got[first]+=left;
+    return got;
+  }
+  st.forEach(s=>{const d=document.createElement('div');d.className='rl';
+    const n=document.createElement('div');n.innerHTML='<b></b><div class="code"></div>';n.firstChild.textContent=s.l.n;n.lastChild.textContent=s.l.c+' · pedido: '+(s.l.A+s.l.C)+' (Auxilio '+s.l.A+' · César '+s.l.C+')';
+    const b=document.createElement('button');b.className='btn';b.textContent='Llegó';b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{s.ok=!s.ok;d.classList.toggle('on',s.ok);b.setAttribute('aria-pressed',s.ok);b.textContent=s.ok?'✓ Llegó':'Llegó'};
+    const mk=(lab,val)=>{const w=document.createElement('label');w.className='code';w.style.display='flex';w.style.flexDirection='column';w.textContent=lab;const i=document.createElement('input');i.type='number';i.min='0';i.step='0.5';i.value=val;i.setAttribute('aria-label',lab+' de '+s.l.n);w.appendChild(i);return[w,i]};
+    const [wT,iT]=mk('Total recibido',s.a+s.c),[wA,iA]=mk('A Auxilio',s.a),[wC,iC]=mk('A César',s.c);
+    const sync=()=>{s.a=Math.max(0,parseFloat(iA.value)||0);s.c=Math.max(0,parseFloat(iC.value)||0);iT.value=half2(s.a+s.c)};
+    iT.oninput=()=>{const t=Math.max(0,parseFloat(iT.value)||0);const g=suggest(s.l,t);s.a=g.aux;s.c=g.ces;iA.value=s.a;iC.value=s.c};
+    iA.oninput=sync;iC.oninput=sync;
+    const sg=document.createElement('div');sg.className='msg';sg.style.gridColumn='1/-1';sg.style.margin='0';sg.textContent='Si llega menos de lo pedido, la app sugiere el reparto según cuál oficina está más baja. Puedes cambiarlo.';
+    const w=document.createElement('div');w.className='row';w.style.gridColumn='1/-1';w.append(wT,wA,wC,b);
+    d.append(n,w,sg);box.appendChild(d);rowsEl.push({s,d,b,iA,iC,iT})});
+  const row0=document.createElement('div');row0.className='row';
+  const all=document.createElement('button');all.className='btn';all.textContent='Marcar todo como llegó';
+  all.onclick=()=>rowsEl.forEach(x=>{x.s.ok=true;x.d.classList.add('on');x.b.setAttribute('aria-pressed','true');x.b.textContent='✓ Llegó'});row0.appendChild(all);box.appendChild(row0);
+  const who=document.createElement('input');who.type='text';who.placeholder='Nombre de quien recibe';who.value=S.who||'';who.setAttribute('aria-label','Quien recibe');who.style.margin='8px 0';box.appendChild(who);
+  const warn=document.createElement('div');warn.className='warn';warn.hidden=true;box.appendChild(warn);
+  const row=document.createElement('div');row.className='row';
+  const go=document.createElement('button');go.className='btn pri';go.textContent='Marcar completado';
+  const cl=document.createElement('button');cl.className='btn';cl.textContent='Cerrar';cl.onclick=()=>{box.hidden=true};
+  go.onclick=()=>{
+    const w=who.value.trim();if(!w){who.focus();who.placeholder='Escribe tu nombre primero';return}
+    const pend=st.filter(s=>!s.ok);
+    if(pend.length&&!forced){forced=true;warn.hidden=false;warn.textContent='Faltan '+pend.length+' productos sin marcar: '+pend.slice(0,5).map(s=>s.l.n).join(', ')+(pend.length>5?'…':'')+'. Si completas ahora, quedarán pendientes con alerta.';go.textContent='Sí, completar con pendientes';return}
+    S.who=w;finishRecv(r,st,w)};
+  row.append(go,cl);box.appendChild(row);box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function finishRecv(r,st,who){
+  const date=new Date().toISOString().slice(0,10),n=(S.receipts||[]).filter(x=>x.date===date).length,id='REC-'+date+(n?'-'+(n+1):'');
+  const rows=[];let nPend=0;const keep=[];const notes=[];
+  st.forEach(s=>{const l=s.l,ord=l.A+l.C;
+    const ra=s.ok?s.a:0,rc=s.ok?s.c:0,got=ra+rc;
+    ['aux','ces'].forEach(o=>{const add=o==='aux'?ra:rc;if(add>0){if(cnt(l.c,o)!=null){S.counts[l.c][o]=cnt(l.c,o)+add;(S.stamps=S.stamps||{})[l.c+'|'+o]=Date.now()}else notes.push(l.n)}});
+    const left=Math.max(0,ord-got);
+    rows.push([id,date,who,r.id,l.c,l.n,ord,got,ra,rc,left,!s.ok?'no llegó':left>0?'parcial':'completo']);
+    if(left>0){nPend++;{let A2=Math.max(0,l.A-ra),C2=Math.max(0,l.C-rc);const rest=ord-got;if(A2+C2>rest){const ex=A2+C2-rest;if(A2>=ex)A2-=ex;else{C2-=ex-A2;A2=0}}keep.push(Object.assign({},l,{A:A2,C:C2}))}}});
+  const rec={id,date,who,orderId:r.id,nPend,rows};
+  S.receipts=[rec].concat(S.receipts||[]).slice(0,104);
+  r.lines=keep;r.partial=keep.length>0;if(!keep.length){r.received=true;r.receivedDate=date}
+  save();$('recv').hidden=true;progress();renderFri();dlFile('recepcion_'+id+'.csv',recvCsv(rec));
+  const m=$('hMsg');m.className=nPend?'warn':'ok-banner';
+  m.textContent=nPend?('Recepción '+id+' registrada con '+nPend+' productos pendientes. Quedan en "Pedidos en camino" con alerta.'):('Recepción '+id+' completa. Se sumó lo recibido al conteo.');
+  if(notes.length)m.textContent+=' Recuenta estos productos, no tenían conteo previo: '+notes.slice(0,5).join(', ')+'.';
+  $('onway').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function openProc(){
+  const box=$('proc');box.hidden=false;box.textContent='';
+  const P=plans(procPartial),ord=P.filter(x=>x.p.state==='ordenar'),falta=P.filter(x=>x.p.state==='falta');
+  const units=ord.reduce((a,x)=>a+x.p.tot,0);
+  const stale=ITEMS.filter(i=>['aux','ces'].some(o=>{const g=age(i.c,o);return g!=null&&g>=STALE})).length;
+  const t=document.createElement('div');t.innerHTML='<b>Proceder con la compra</b>';box.appendChild(t);
+  const m1=document.createElement('div');m1.style.margin='6px 0';
+  m1.textContent=ord.length?('Se pedirán '+ord.length+' productos ('+fmt(units)+' unidades) con lo contado hasta hoy.'):'Con lo contado hasta ahora no hay nada que pedir.';box.appendChild(m1);
+  if(falta.length){const w=document.createElement('div');w.className='warn';
+    w.textContent='Alerta: faltan '+falta.length+' productos por contar en una o ambas oficinas ('+falta.slice(0,6).map(x=>x.it.n).join(', ')+(falta.length>6?'…':'')+'). No entran en esta orden y quedan pendientes para la próxima.';box.appendChild(w)}
+  if(stale){const w=document.createElement('div');w.className='warn';w.textContent='Alerta: '+stale+' productos tienen un conteo de hace '+STALE+' días o más. Pueden estar desactualizados.';box.appendChild(w)}
+  const lab=document.createElement('label');lab.style.display='block';lab.style.margin='8px 0';
+  const cb=document.createElement('input');cb.type='checkbox';cb.id='partialCb';cb.checked=procPartial;cb.onchange=()=>{procPartial=cb.checked;openProc()};
+  lab.append(cb,document.createTextNode(' Incluir los productos contados en una sola oficina (se pide solo lo que le falta a esa oficina, sin considerar traslados)'));box.appendChild(lab);
+  const who=document.createElement('input');who.type='text';who.id='procWho';who.placeholder='Nombre de quien hace la compra';who.value=S.who||'';who.setAttribute('aria-label','Responsable');box.appendChild(who);
+  const row=document.createElement('div');row.className='row';
+  const go=document.createElement('button');go.className='btn pri';go.textContent='Sí, proceder con lo contado';go.disabled=!ord.length;
+  go.onclick=()=>{const w=who.value.trim();if(!w){who.focus();who.placeholder='Escribe tu nombre primero';return}S.who=w;confirmProc(w)};
+  const no=document.createElement('button');no.className='btn';no.textContent='Seguir contando';no.onclick=()=>{box.hidden=true};
+  row.append(go,no);box.appendChild(row);box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function confirmProc(who){
+  const P=plans(procPartial),ord=P.filter(x=>x.p.state==='ordenar');if(!ord.length)return;
+  const date=new Date().toISOString().slice(0,10),n=S.hist.filter(h=>h.date===date).length,id='ORD-'+date+(n?'-'+(n+1):'');
+  let total=0;ord.forEach(x=>{total+=x.p.tot});
+  const rec={id,date,who,total,dataVer:DATAVER,nOrd:ord.length,nTr:P.filter(x=>x.p.toC>0||x.p.toA>0).length,cfg:Object.assign({},S.cfg,{partial:procPartial}),rows:auditRows(P,id,date,who)};
+  S.hist=[rec].concat(S.hist).slice(0,104);
+  S.orders=[{id,date,who,received:false,lines:ord.map(x=>({c:x.it.c,n:x.it.n,A:x.p.ordA,C:x.p.ordC,oA:x.p.ordA,oC:x.p.ordC}))}].concat(S.orders||[]).slice(0,52);
+  save();$('proc').hidden=true;renderFri();dlFile('orden_'+id+'.csv',recCsv(rec));
+  const m=$('hMsg');m.className='ok-banner';m.textContent='Compra '+id+' registrada: '+ord.length+' productos. Está en "Pedidos en camino" para que no se vuelva a pedir. Si no ves el archivo descargado, toca "Compartir o copiar" en el registro.';
+  $('hMsg').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bProcTop').onclick=openProc;
+$('ver').textContent='Datos del '+DATAVER;
+fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{
+  if(o&&Array.isArray(o.items)&&o.items.length){setItems(o);try{localStorage.setItem('qdg_data',JSON.stringify(o))}catch(e){}
+    $('ver').textContent='Datos del '+DATAVER;progress();renderRecent();if(!$('secList').hidden)renderList();if(!$('secFri').hidden)renderFri()}
+}).catch(()=>{$('ver').textContent='Datos del '+DATAVER+' (sin conexión)'});
+setOffice(S.office);renderRecent();renderHist();
+
+// ---------- sincronización entre teléfonos ----------
+(function(){
+const SY=S.sy=S.sy||{since:0,sj:{},tt:{}};
+const arrs={o:'orders',r:'receipts',h:'hist'};
+function local(){const out=[],now=Date.now();
+  Object.keys(S.counts).forEach(c=>['aux','ces'].forEach(o=>{const v=S.counts[c]&&S.counts[c][o];if(v==null)return;const t=(S.stamps||{})[c+'|'+o]||0;const k='c/'+c+'|'+o,j=v+'@'+t;if(SY.sj[k]!==j)out.push({k,t,d:v,j})}));
+  Object.keys(arrs).forEach(p=>(S[arrs[p]]||[]).forEach(x=>{const k=p+'/'+x.id,j=JSON.stringify(x);if(SY.sj[k]!==j){SY.tt[k]=now;out.push({k,t:now,d:x,j})}}));
+  return out}
+function apply(es){let ch=0;
+  es.forEach(e=>{const p=e.k[0];
+    if(p==='c'){const m=e.k.slice(2).split('|'),c=m[0],o=m[1];const mine=(S.stamps||{})[c+'|'+o]||0;
+      if(e.t>mine&&byCode[c]){(S.counts[c]=S.counts[c]||{})[o]=e.d;(S.stamps=S.stamps||{})[c+'|'+o]=e.t;SY.sj[e.k]=e.d+'@'+e.t;ch++}
+      else if(e.t===mine)SY.sj[e.k]=e.d+'@'+e.t}
+    else if(arrs[p]){const a=S[arrs[p]]=S[arrs[p]]||[],id=e.k.slice(2),i=a.findIndex(x=>x.id===id);
+      if(i<0||e.t>(SY.tt[e.k]||0)){if(i<0)a.push(e.d);else a[i]=e.d;SY.tt[e.k]=e.t;SY.sj[e.k]=JSON.stringify(e.d);ch++}}});
+  ['orders','receipts','hist'].forEach(n=>S[n].sort((a,b)=>(SY.tt[(n==='orders'?'o':n==='receipts'?'r':'h')+'/'+b.id]||0)-(SY.tt[(n==='orders'?'o':n==='receipts'?'r':'h')+'/'+a.id]||0)));
+  return ch}
+let busy=false,timer=null;
+function status(t,bad){const el=$('syncSt');if(el){el.textContent=t;el.className='msg'+(bad?' bad':'')}}
+async function sync(){
+  if(busy||!S.pin)return;busy=true;status('Sincronizando…');
+  try{const ent=local();
+    const r=await fetch('/api/sync',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:S.pin,who:S.who||'',since:Math.max(0,SY.since-5000),entries:ent.map(e=>({k:e.k,t:e.t,d:e.d}))})});
+    if(r.status===401){S.pin='';persist();showPin('Código incorrecto. Inténtalo de nuevo.');status('Sin sincronizar: código incorrecto',1);busy=false;return}
+    const j=await r.json();ent.forEach(e=>{SY.sj[e.k]=e.j});
+    const ch=apply(j.entries||[]);SY.since=Math.max(SY.since,...(j.entries||[]).map(e=>e.st),0);persist();
+    status('Sincronizado '+new Date().toLocaleTimeString('es-PR',{hour:'numeric',minute:'2-digit'}));
+    if(ch){progress();renderRecent();if(window.renderAlert)renderAlert();if(!$('secList').hidden)renderList();if(!$('secFri').hidden)renderFri()}
+  }catch(e){status('Sin conexión. Los datos se guardan en este teléfono y se subirán después.',1)}
+  busy=false}
+window.schedSync=()=>{clearTimeout(timer);timer=setTimeout(sync,2000)};
+function showPin(msg){const b=$('pinBar');b.hidden=false;$('pinMsg').textContent=msg||'Escribe el código de acceso del inventario (una sola vez por teléfono).'}
+$('pinGo').onclick=()=>{const v=$('pinIn').value.trim();if(!v)return;S.pin=v;persist();$('pinBar').hidden=true;$('pinIn').value='';sync()};
+$('bSyncNow').onclick=sync;
+if(!S.pin)showPin();else sync();
+setInterval(()=>{if(!document.hidden)sync()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+})();
+
+</script>
+</body></html>
