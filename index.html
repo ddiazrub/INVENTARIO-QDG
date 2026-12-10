@@ -79,6 +79,8 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 
 <section id="secFri" hidden>
 <div class="panel" id="fState"></div>
+<button class="btn pri big" id="bProcTop">Proceder con la compra</button>
+<div class="panel" id="proc" hidden></div>
 <div class="sum"><div><b id="fC">0</b><span>productos contados en ambas oficinas</span></div><div><b id="fT">0</b><span>traslados</span></div><div><b id="fO">0</b><span>productos a pedir</span></div><div><b id="fK">0</b><span>unidades a pedir en total</span></div></div>
 <div class="warn" id="fWarn" hidden></div>
 <div class="row"><button class="btn pri" id="bOrd">CSV orden por oficina</button><button class="btn" id="bNeg">CSV lista para Henry Schein</button><button class="btn" id="bCopy">Copiar resumen</button></div>
@@ -90,9 +92,11 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 <div class="msg">Productos, SKU y cantidad total de la orden. Los precios y el suplidor más barato van en el Maestro: pídeme aquí la hoja de negociación y la preparo con esos datos.</div>
 <div id="fNeg"></div>
 <h3>Diferidos y faltantes</h3><div id="fDef"></div>
+<h3>Pedidos en camino</h3>
+<div class="msg">Lo que ya pediste y todavía no llega. Mientras esté en camino, la app lo cuenta como si ya estuviera en la oficina y no lo vuelve a pedir.</div>
+<div id="onway"></div>
 <h3>Registro para auditoría</h3>
-<div class="msg">Al cerrar la semana se guarda una copia fija: conteo de cada oficina, traslados, orden, precios y quién contó. No se puede editar después.</div>
-<div class="row" style="margin:8px 0"><input type="text" id="who" placeholder="Nombre de quien contó" aria-label="Responsable" style="flex:1"><button class="btn pri" id="bClose">Cerrar semana y registrar</button></div>
+<div class="msg">Cada vez que procedes con una compra se guarda una copia fija: conteo de cada oficina, traslados, orden y quién la hizo. No se puede editar.</div>
 <div class="msg" id="hMsg"></div>
 <div id="hist"></div>
 <details><summary>Compartir conteo entre teléfonos</summary>
@@ -121,8 +125,12 @@ function half(x){return Math.floor(x*2+1e-9)/2}
 // Pure planning for one product. A, C = counted quantities (null = not counted).
 function plan(it,A,C,cfg){
   if(!it.h)return{state:'sin-meta'};
-  if(A==null||C==null)return{state:'falta',faltaA:A==null,faltaC:C==null};
   const tA=Math.ceil(it.h*cfg.share/100), tC=it.h-tA;
+  let parcial=false;
+  if(A==null||C==null){
+    if(!cfg.partial||(A==null&&C==null))return{state:'falta',faltaA:A==null,faltaC:C==null};
+    parcial=true; if(A==null)A=tA; else C=tC;   // la oficina sin contar se toma en su meta: sin faltante ni traslado
+  }
   const dA=Math.max(0,tA-A), dC=Math.max(0,tC-C), sA=Math.max(0,A-tA), sC=Math.max(0,C-tC);
   const toC=half(Math.min(dC,sA)), toA=half(Math.min(dA,sC));
   const remA=dA-toA, remC=dC-toC, need=remA+remC;
@@ -137,7 +145,7 @@ function plan(it,A,C,cfg){
       state='ordenar';
     } else state='diferido';
   }
-  return{state,tA,tC,toC,toA,remA,remC,need,ordA,ordC,tot:ordA+ordC,over:(ordA+ordC)-need};
+  return{state,parcial,tA,tC,toC,toA,remA,remC,need,ordA,ordC,tot:ordA+ordC,over:(ordA+ordC)-need};
 }
 
 const EMBED={"version": "2026-12-10", "items": [{"c": "QDG-001", "n": "Guantes Nitrilo Small", "p": "Master 2,000 unidades", "cat": "Protección personal", "h": 3.0, "a": 1, "s": ""}, {"c": "QDG-002", "n": "Guantes Nitrilo Medium", "p": "Master 2,000 unidades", "cat": "Protección personal", "h": 6.0, "a": 1, "s": ""}, {"c": "QDG-003", "n": "Guantes Nitrilo Large", "p": "Master 2,000 unidades", "cat": "Protección personal", "h": 3.0, "a": 1, "s": ""}, {"c": "QDG-004", "n": "Mascarillas Level 3", "p": "Caja / B50", "cat": "Protección personal", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-005", "n": "Batas largas o cortas", "p": "Paquete de 10 (Valumax)", "cat": "Protección personal", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-006", "n": "Metricide / Glutaldeído", "p": "1 galón (CIDEX)", "cat": "Limpieza y desinfección", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-007", "n": "CaviWipes", "p": "Pote", "cat": "Limpieza y desinfección", "h": 24.0, "a": 0, "s": ""}, {"c": "QDG-008", "n": "Alcohol Isopropílico 70%", "p": "1 galón", "cat": "Limpieza y desinfección", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-009", "n": "Bolsas de esterilizar", "p": "3½ x 5\" — paquete/200", "cat": "Esterilización", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-010", "n": "Prophy Angles", "p": "Caja / B100", "cat": "Preventivo", "h": 12.0, "a": 0, "s": ""}, {"c": "QDG-011", "n": "Prophy Paste", "p": "Jar", "cat": "Preventivo", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-012", "n": "Bite Wing Taps", "p": "Caja / B500", "cat": "Diagnóstico", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-013", "n": "Servilletas baberos (Gris)", "p": "Paquete", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-014", "n": "Cotton Rolls", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-015", "n": "Cotton Swab", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-016", "n": "Tray Covers (Pink)", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-017", "n": "Salivadores Clear", "p": "Paquete / B100", "cat": "Desechables de operatorio", "h": 30.0, "a": 1, "s": ""}, {"c": "QDG-018", "n": "Vasos 5 oz", "p": "Caja 1,000 (grises)", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-019", "n": "ATP (papel articular)", "p": "Caja / B200", "cat": "Prostodoncia", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-020", "n": "Fluoruro", "p": "17 oz", "cat": "Preventivo", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-021", "n": "Agujas 30 Short", "p": "Caja", "cat": "Anestesia y agujas", "h": 12.0, "a": 1, "s": ""}, {"c": "QDG-022", "n": "Agujas 27/28 Long", "p": "Caja", "cat": "Anestesia y agujas", "h": 12.0, "a": 1, "s": ""}, {"c": "QDG-023", "n": "Itena Cemento Total CRAM", "p": "Jeringa", "cat": "Restaurativa", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-024", "n": "Itena Reflectys Composite", "p": "Unidad", "cat": "Restaurativa", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-025", "n": "Angelus Bio-C Temp 2g", "p": "Unidad / 2g", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-026", "n": "Alginato Cromopan Fast", "p": "1 libra", "cat": "Prostodoncia", "h": 9.0, "a": 1, "s": ""}, {"c": "QDG-027", "n": "Guttapercha Points 35/.04", "p": "Caja / 60 unidades", "cat": "Endodoncia", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-028", "n": "Dycal", "p": "Unidad", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-029", "n": "Piedra amarilla", "p": "Unidad", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-030", "n": "Resinas A1", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-031", "n": "Resinas A2", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-032", "n": "Resinas A3.5", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-033", "n": "Bonding", "p": "5 ml", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-034", "n": "Lidocaine HCL 2% + EPI 1:100", "p": "Caja / B50", "cat": "Anestesia y agujas", "h": 20.0, "a": 0, "s": "4651205"}, {"c": "QDG-035", "n": "Orabloc 4% W/EPI 1:100,000", "p": "Caja / B50", "cat": "Anestesia y agujas", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-036", "n": "Hi-Vac evacuadores 2 en 1", "p": "Bolsa / 100", "cat": "Desechables de operatorio", "h": 14.0, "a": 0, "s": ""}, {"c": "QDG-037", "n": "Espejos N.5 plano", "p": "Paquete / 12", "cat": "Instrumental", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-038", "n": "Fresa FG245 carburo", "p": "Unidad", "cat": "Restaurativa", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-039", "n": "Pouches de autoclave 3½ x 9\"", "p": "Caja / 200", "cat": "Esterilización", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-040", "n": "Tape de autoclave", "p": "Rollo", "cat": "Esterilización", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-041", "n": "Ortho Stone", "p": "Caja 50 lb", "cat": "Laboratorio", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-042", "n": "Crosstex Proback aqua", "p": "Unidad", "cat": "Desechables de operatorio", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-043", "n": "Light body (impresión)", "p": "Unidad", "cat": "Prostodoncia", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-044", "n": "Blu-Mousse Automix", "p": "Caja / 2 cartuchos", "cat": "Prostodoncia", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-045", "n": "Clinpro 5000 vanilla mint", "p": "Tubo 4 oz", "cat": "Preventivo", "h": 14.0, "a": 0, "s": ""}, {"c": "QDG-046", "n": "Evacuation system cleaner", "p": "Galón", "cat": "Limpieza y desinfección", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-047", "n": "Cubetas de foam (fluoruro)", "p": "Paquete / 500", "cat": "Preventivo", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-048", "n": "Matrix bands Tofflemire, acero", "p": "Paquete / 144", "cat": "Restaurativa", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-049", "n": "Resina NexComp A2", "p": "Unidad", "cat": "Restaurativa", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-050", "n": "Desinfectante de superficie", "p": "Galón", "cat": "Limpieza y desinfección", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-051", "n": "Toalla de papel 6/800", "p": "Caja", "cat": "Limpieza y desinfección", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-052", "n": "Papel higiénico 96/500", "p": "Caja", "cat": "Limpieza y desinfección", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-053", "n": "Putty (impresión)", "p": "Express STD Putty (base + catalizador)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-054", "n": "Coronas prefabricadas (por medida)", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-055", "n": "Protemp", "p": "Protemp 4, cartucho (A1/A2/A3)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-056", "n": "Cemento temporero", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-057", "n": "Cemento final de coronas (RelyX)", "p": "RelyX U200 Automix, jeringa (A2)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-058", "n": "Kooliner", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-059", "n": "Coe-Soft", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-060", "n": "Coe-Comfort", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-061", "n": "PIP (pasta indicadora de presión)", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-062", "n": "Quick Check", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}]};
@@ -147,14 +155,18 @@ setItems(EMBED);
 try{const c=JSON.parse(localStorage.getItem('qdg_data')||'null');if(c&&c.version>EMBED.version&&Array.isArray(c.items))setItems(c)}catch(e){}
 const KEY='qdg_v2', $=id=>document.getElementById(id);
 const OFF={aux:'Auxilio Mutuo',ces:'César González'};
-let S={counts:{},cfg:{share:50,minp:10},office:'aux',recent:[],hist:[]};
+let S={counts:{},stamps:{},orders:[],cfg:{share:50,minp:10},office:'aux',recent:[],hist:[]};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(S,r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const cnt=(c,o)=>{const r=S.counts[c];return r&&r[o]!=null?r[o]:null};
+const STALE=7;
+function age(c,o){const t=(S.stamps||{})[c+'|'+o];return t?Math.floor((Date.now()-t)/86400000):null}
+function incoming(c,o){let n=0;(S.orders||[]).forEach(r=>{if(!r.received){const l=r.lines.find(x=>x.c===c);if(l)n+=o==='aux'?l.A:l.C}});return n}
+function ecnt(c,o){const v=cnt(c,o);return v==null?null:v+incoming(c,o)}
 const big=it=>/master|50 lb|1,000|galón/i.test(it.p);
-function plans(){return ITEMS.map(it=>({it,p:plan(it,cnt(it.c,'aux'),cnt(it.c,'ces'),S.cfg)}))}
+function plans(partial){const cfg=Object.assign({},S.cfg,{partial:!!partial});return ITEMS.map(it=>({it,p:plan(it,ecnt(it.c,'aux'),ecnt(it.c,'ces'),cfg)}))}
 
 // ---------- vistas ----------
 function view(v){
@@ -182,7 +194,7 @@ function closeSheet(){$('sheet').hidden=true;cur=null;setTimeout(()=>{pauseScan=
 $('save').onclick=()=>{
   if(!cur)return;const raw=$('qty').value;if(raw===''){$('qty').focus();return}
   const v=Math.max(0,Math.round(parseFloat(raw)*2)/2);if(isNaN(v))return;
-  (S.counts[cur.c]=S.counts[cur.c]||{})[S.office]=v;
+  (S.counts[cur.c]=S.counts[cur.c]||{})[S.office]=v;(S.stamps=S.stamps||{})[cur.c+'|'+S.office]=Date.now();
   S.recent=[{c:cur.c,o:S.office,v},...S.recent.filter(r=>!(r.c===cur.c&&r.o===S.office))].slice(0,12);
   save();progress();renderRecent();if(!$('secList').hidden)renderList();closeSheet();
 };
@@ -205,7 +217,7 @@ function renderList(){
     const d=document.createElement('div');d.className='it';d.tabIndex=0;
     const t=document.createElement('div');t.className='t';const n=document.createElement('div');n.className='n';n.textContent=it.n;
     const s=document.createElement('div');s.className='s';s.textContent=it.p+' · '+it.c;t.append(n,s);
-    const v=cnt(it.c,S.office);const p=document.createElement('span');p.className='pill'+(v!=null?' ok':'');p.textContent=v==null?'sin contar':fmt(v);
+    const v=cnt(it.c,S.office);const p=document.createElement('span');const ag=v==null?null:age(it.c,S.office);p.className='pill'+(v!=null?' ok':'');p.textContent=v==null?'sin contar':fmt(v)+(ag>0?' · hace '+ag+' d':'');if(ag>=STALE){p.style.background='color-mix(in srgb,var(--warn) 20%,transparent)';p.style.color='var(--warn)'}
     d.append(t,p);d.onclick=()=>openItem(it);d.onkeydown=e=>{if(e.key==='Enter')openItem(it)};L.appendChild(d)});
 }
 $('q').oninput=renderList;
@@ -295,6 +307,7 @@ function renderFri(){
       if(c!=null&&c<tC)hint='En César faltan '+fmt(tC-c)+' para su meta, sin contar lo que haya en Auxilio.'}
     line(D,x.it.n,'falta contar',x.it.c+' · Auxilio: '+(a==null?'—':fmt(a))+' · César: '+(c==null?'—':fmt(c)),(x.p.faltaA?'Auxilio ':'')+(x.p.faltaC?'César':''),hint)});
   if(!D.children.length)empty(D,'Nada diferido.');
+  renderHist();
 }
 $('share').onchange=()=>{S.cfg.share=Math.min(100,Math.max(0,+$('share').value||50));save();renderFri()};
 $('minp').onchange=()=>{S.cfg.minp=Math.min(100,Math.max(0,+$('minp').value||10));save();renderFri()};
@@ -318,13 +331,13 @@ $('bImp').onclick=()=>{try{const m=$('imp').value.trim().match(/^QDG1:(aux|ces):
 $('bReset').onclick=()=>{if($('bReset').dataset.s){S.counts={};S.recent=[];save();progress();renderFri();renderRecent();$('bReset').textContent='Borrar todos los conteos';delete $('bReset').dataset.s}else{$('bReset').dataset.s=1;$('bReset').textContent='Toca otra vez para confirmar'}};
 
 // ---------- registro de auditoría ----------
-const AUD_H=['Registro','Fecha','Responsable','Código','SKU Henry Schein','Producto','Presentación','Cantidad por orden (meta total)','Meta Auxilio','Meta César','Conteo Auxilio','Conteo César','Traslado Auxilio→César','Traslado César→Auxilio','Pedir Auxilio','Pedir César','Total a pedir','Estado'];
+const AUD_H=['Registro','Fecha','Responsable','Código','SKU Henry Schein','Producto','Presentación','Cantidad por orden (meta total)','Meta Auxilio','Meta César','Conteo Auxilio','Conteo César','Traslado Auxilio→César','Traslado César→Auxilio','En camino Auxilio','En camino César','Pedir Auxilio','Pedir César','Total a pedir','Estado'];
 function auditRows(P,id,date,who){
   return P.filter(x=>x.p.state!=='sin-meta').map(x=>{const p=x.p,it=x.it;
-    return [id,date,who,it.c,it.s,it.n,it.p,it.h,p.tA==null?'':p.tA,p.tC==null?'':p.tC,cnt(it.c,'aux')==null?'':cnt(it.c,'aux'),cnt(it.c,'ces')==null?'':cnt(it.c,'ces'),p.toC||0,p.toA||0,p.ordA||0,p.ordC||0,p.tot||0,p.state]});
+    return [id,date,who,it.c,it.s,it.n,it.p,it.h,p.tA==null?'':p.tA,p.tC==null?'':p.tC,cnt(it.c,'aux')==null?'':cnt(it.c,'aux'),cnt(it.c,'ces')==null?'':cnt(it.c,'ces'),p.toC||0,p.toA||0,incoming(it.c,'aux'),incoming(it.c,'ces'),p.ordA||0,p.ordC||0,p.tot||0,p.state+(p.parcial?' (parcial)':'')]});
 }
 function recCsv(r){return [AUD_H].concat(r.rows).map(x=>x.map(csvq).join(',')).join('\n')}
-function renderHist(){
+function renderHist(){renderOnway();
   const L=$('hist');L.textContent='';if(!S.hist.length){empty(L,'Todavía no hay semanas registradas en este teléfono.');return}
   S.hist.forEach((r,i)=>{r.total=r.total||0;const d=document.createElement('div');d.className='ln';
     const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date;
@@ -341,20 +354,54 @@ async function shareRec(r){
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:r.id});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt);m.className='msg';m.textContent='Registro copiado como texto. Pégalo en un correo o mensaje para guardarlo.'}catch(e){m.className='msg bad';m.textContent='No se pudo compartir ni copiar. Usa Descargar.'}
 }
-$('bClose').onclick=()=>{
-  const b=$('bClose'),m=$('hMsg'),who=$('who').value.trim();
-  if(!who){m.className='msg bad';m.textContent='Escribe quién contó antes de cerrar.';$('who').focus();return}
-  const P=plans(),falta=P.filter(x=>x.p.state==='falta').length;
-  if(!b.dataset.s){b.dataset.s=1;b.textContent='Toca otra vez para confirmar';m.className='msg';m.textContent=falta?('Atención: faltan '+falta+' productos por contar. Quedarán marcados "falta" en el registro.'):'Se guardará una copia fija de esta semana.';return}
-  delete b.dataset.s;b.textContent='Cerrar semana y registrar';
-  const date=new Date().toISOString().slice(0,10),n=S.hist.filter(h=>h.date===date).length;
-  const id='SEM-'+date+(n?'-'+(n+1):'');
-  const ord=P.filter(x=>x.p.state==='ordenar');let total=0;ord.forEach(x=>{total+=x.p.tot});
-  const rec={id,date,who,total,dataVer:DATAVER,nOrd:ord.length,nTr:P.filter(x=>x.p.toC>0||x.p.toA>0).length,cfg:Object.assign({},S.cfg),rows:auditRows(P,id,date,who)};
-  S.hist=[rec].concat(S.hist).slice(0,104);save();renderHist();
-  dlFile('registro_'+id+'.csv',recCsv(rec));m.className='ok-banner';m.textContent='Semana '+id+' registrada. Quedó guardada abajo. Si no ves el archivo descargado, toca "Compartir o copiar" y envíatelo.';$('hist').scrollIntoView({behavior:'smooth',block:'start'});
-};
 
+// ---------- proceder con la compra ----------
+let procPartial=false;
+function renderOnway(){
+  const L=$('onway');L.textContent='';const os=(S.orders||[]).filter(r=>!r.received);
+  if(!os.length){empty(L,'No hay pedidos en camino.');return}
+  os.forEach(r=>{const d=document.createElement('div');d.className='ln';
+    const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date;
+    const q=document.createElement('div');q.className='q';q.textContent=r.lines.length+' productos';
+    const s=document.createElement('div');s.className='code';s.textContent=r.lines.map(l=>l.n+' ×'+(l.A+l.C)).slice(0,4).join(', ')+(r.lines.length>4?'…':'');
+    const bx=document.createElement('div');bx.className='row';bx.style.gridColumn='1/-1';
+    const b=document.createElement('button');b.className='btn';b.textContent='Marcar recibido';
+    b.onclick=()=>{if(b.dataset.s){r.received=true;save();renderFri()}else{b.dataset.s=1;b.textContent='Toca otra vez: ya llegó todo';}};
+    bx.appendChild(b);d.append(a,q,s,bx);L.appendChild(d)});
+}
+function openProc(){
+  const box=$('proc');box.hidden=false;box.textContent='';
+  const P=plans(procPartial),ord=P.filter(x=>x.p.state==='ordenar'),falta=P.filter(x=>x.p.state==='falta');
+  const units=ord.reduce((a,x)=>a+x.p.tot,0);
+  const stale=ITEMS.filter(i=>['aux','ces'].some(o=>{const g=age(i.c,o);return g!=null&&g>=STALE})).length;
+  const t=document.createElement('div');t.innerHTML='<b>Proceder con la compra</b>';box.appendChild(t);
+  const m1=document.createElement('div');m1.style.margin='6px 0';
+  m1.textContent=ord.length?('Se pedirán '+ord.length+' productos ('+fmt(units)+' unidades) con lo contado hasta hoy.'):'Con lo contado hasta ahora no hay nada que pedir.';box.appendChild(m1);
+  if(falta.length){const w=document.createElement('div');w.className='warn';
+    w.textContent='Alerta: faltan '+falta.length+' productos por contar en una o ambas oficinas ('+falta.slice(0,6).map(x=>x.it.n).join(', ')+(falta.length>6?'…':'')+'). No entran en esta orden y quedan pendientes para la próxima.';box.appendChild(w)}
+  if(stale){const w=document.createElement('div');w.className='warn';w.textContent='Alerta: '+stale+' productos tienen un conteo de hace '+STALE+' días o más. Pueden estar desactualizados.';box.appendChild(w)}
+  const lab=document.createElement('label');lab.style.display='block';lab.style.margin='8px 0';
+  const cb=document.createElement('input');cb.type='checkbox';cb.id='partialCb';cb.checked=procPartial;cb.onchange=()=>{procPartial=cb.checked;openProc()};
+  lab.append(cb,document.createTextNode(' Incluir los productos contados en una sola oficina (se pide solo lo que le falta a esa oficina, sin considerar traslados)'));box.appendChild(lab);
+  const who=document.createElement('input');who.type='text';who.id='procWho';who.placeholder='Nombre de quien hace la compra';who.value=S.who||'';who.setAttribute('aria-label','Responsable');box.appendChild(who);
+  const row=document.createElement('div');row.className='row';
+  const go=document.createElement('button');go.className='btn pri';go.textContent='Sí, proceder con lo contado';go.disabled=!ord.length;
+  go.onclick=()=>{const w=who.value.trim();if(!w){who.focus();who.placeholder='Escribe tu nombre primero';return}S.who=w;confirmProc(w)};
+  const no=document.createElement('button');no.className='btn';no.textContent='Seguir contando';no.onclick=()=>{box.hidden=true};
+  row.append(go,no);box.appendChild(row);box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function confirmProc(who){
+  const P=plans(procPartial),ord=P.filter(x=>x.p.state==='ordenar');if(!ord.length)return;
+  const date=new Date().toISOString().slice(0,10),n=S.hist.filter(h=>h.date===date).length,id='ORD-'+date+(n?'-'+(n+1):'');
+  let total=0;ord.forEach(x=>{total+=x.p.tot});
+  const rec={id,date,who,total,dataVer:DATAVER,nOrd:ord.length,nTr:P.filter(x=>x.p.toC>0||x.p.toA>0).length,cfg:Object.assign({},S.cfg,{partial:procPartial}),rows:auditRows(P,id,date,who)};
+  S.hist=[rec].concat(S.hist).slice(0,104);
+  S.orders=[{id,date,who,received:false,lines:ord.map(x=>({c:x.it.c,n:x.it.n,A:x.p.ordA,C:x.p.ordC}))}].concat(S.orders||[]).slice(0,52);
+  save();$('proc').hidden=true;renderFri();dlFile('orden_'+id+'.csv',recCsv(rec));
+  const m=$('hMsg');m.className='ok-banner';m.textContent='Compra '+id+' registrada: '+ord.length+' productos. Está en "Pedidos en camino" para que no se vuelva a pedir. Si no ves el archivo descargado, toca "Compartir o copiar" en el registro.';
+  $('hMsg').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bProcTop').onclick=openProc;
 $('ver').textContent='Datos del '+DATAVER;
 fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{
   if(o&&Array.isArray(o.items)&&o.items.length){setItems(o);try{localStorage.setItem('qdg_data',JSON.stringify(o))}catch(e){}
