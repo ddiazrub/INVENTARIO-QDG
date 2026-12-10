@@ -1,0 +1,563 @@
+{
+ "version": "2026-12-10",
+ "items": [
+  {
+   "c": "QDG-001",
+   "n": "Guantes Nitrilo Small",
+   "p": "Master 2,000 unidades",
+   "cat": "Protección personal",
+   "h": 3.0,
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-002",
+   "n": "Guantes Nitrilo Medium",
+   "p": "Master 2,000 unidades",
+   "cat": "Protección personal",
+   "h": 6.0,
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-003",
+   "n": "Guantes Nitrilo Large",
+   "p": "Master 2,000 unidades",
+   "cat": "Protección personal",
+   "h": 3.0,
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-004",
+   "n": "Mascarillas Level 3",
+   "p": "Caja / B50",
+   "cat": "Protección personal",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-005",
+   "n": "Batas largas o cortas",
+   "p": "Paquete de 10 (Valumax)",
+   "cat": "Protección personal",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-006",
+   "n": "Metricide / Glutaldeído",
+   "p": "1 galón (CIDEX)",
+   "cat": "Limpieza y desinfección",
+   "h": 8.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-007",
+   "n": "CaviWipes",
+   "p": "Pote",
+   "cat": "Limpieza y desinfección",
+   "h": 24.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-008",
+   "n": "Alcohol Isopropílico 70%",
+   "p": "1 galón",
+   "cat": "Limpieza y desinfección",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-009",
+   "n": "Bolsas de esterilizar",
+   "p": "3½ x 5\" — paquete/200",
+   "cat": "Esterilización",
+   "h": 8.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-010",
+   "n": "Prophy Angles",
+   "p": "Caja / B100",
+   "cat": "Preventivo",
+   "h": 12.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-011",
+   "n": "Prophy Paste",
+   "p": "Jar",
+   "cat": "Preventivo",
+   "h": 8.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-012",
+   "n": "Bite Wing Taps",
+   "p": "Caja / B500",
+   "cat": "Diagnóstico",
+   "h": 8.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-013",
+   "n": "Servilletas baberos (Gris)",
+   "p": "Paquete",
+   "cat": "Desechables de operatorio",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-014",
+   "n": "Cotton Rolls",
+   "p": "Caja",
+   "cat": "Desechables de operatorio",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-015",
+   "n": "Cotton Swab",
+   "p": "Caja",
+   "cat": "Desechables de operatorio",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-016",
+   "n": "Tray Covers (Pink)",
+   "p": "Caja",
+   "cat": "Desechables de operatorio",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-017",
+   "n": "Salivadores Clear",
+   "p": "Paquete / B100",
+   "cat": "Desechables de operatorio",
+   "h": 30.0,
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-018",
+   "n": "Vasos 5 oz",
+   "p": "Caja 1,000 (grises)",
+   "cat": "Desechables de operatorio",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-019",
+   "n": "ATP (papel articular)",
+   "p": "Caja / B200",
+   "cat": "Prostodoncia",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-020",
+   "n": "Fluoruro",
+   "p": "17 oz",
+   "cat": "Preventivo",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-021",
+   "n": "Agujas 30 Short",
+   "p": "Caja",
+   "cat": "Anestesia y agujas",
+   "h": 12.0,
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-022",
+   "n": "Agujas 27/28 Long",
+   "p": "Caja",
+   "cat": "Anestesia y agujas",
+   "h": 12.0,
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-023",
+   "n": "Itena Cemento Total CRAM",
+   "p": "Jeringa",
+   "cat": "Restaurativa",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-024",
+   "n": "Itena Reflectys Composite",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 8.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-025",
+   "n": "Angelus Bio-C Temp 2g",
+   "p": "Unidad / 2g",
+   "cat": "Restaurativa",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-026",
+   "n": "Alginato Cromopan Fast",
+   "p": "1 libra",
+   "cat": "Prostodoncia",
+   "h": 9.0,
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-027",
+   "n": "Guttapercha Points 35/.04",
+   "p": "Caja / 60 unidades",
+   "cat": "Endodoncia",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-028",
+   "n": "Dycal",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-029",
+   "n": "Piedra amarilla",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-030",
+   "n": "Resinas A1",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-031",
+   "n": "Resinas A2",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-032",
+   "n": "Resinas A3.5",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-033",
+   "n": "Bonding",
+   "p": "5 ml",
+   "cat": "Restaurativa",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-034",
+   "n": "Lidocaine HCL 2% + EPI 1:100",
+   "p": "Caja / B50",
+   "cat": "Anestesia y agujas",
+   "h": 20.0,
+   "a": 0,
+   "s": "4651205"
+  },
+  {
+   "c": "QDG-035",
+   "n": "Orabloc 4% W/EPI 1:100,000",
+   "p": "Caja / B50",
+   "cat": "Anestesia y agujas",
+   "h": 4.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-036",
+   "n": "Hi-Vac evacuadores 2 en 1",
+   "p": "Bolsa / 100",
+   "cat": "Desechables de operatorio",
+   "h": 14.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-037",
+   "n": "Espejos N.5 plano",
+   "p": "Paquete / 12",
+   "cat": "Instrumental",
+   "h": 3.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-038",
+   "n": "Fresa FG245 carburo",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-039",
+   "n": "Pouches de autoclave 3½ x 9\"",
+   "p": "Caja / 200",
+   "cat": "Esterilización",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-040",
+   "n": "Tape de autoclave",
+   "p": "Rollo",
+   "cat": "Esterilización",
+   "h": 8.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-041",
+   "n": "Ortho Stone",
+   "p": "Caja 50 lb",
+   "cat": "Laboratorio",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-042",
+   "n": "Crosstex Proback aqua",
+   "p": "Unidad",
+   "cat": "Desechables de operatorio",
+   "h": 3.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-043",
+   "n": "Light body (impresión)",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-044",
+   "n": "Blu-Mousse Automix",
+   "p": "Caja / 2 cartuchos",
+   "cat": "Prostodoncia",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-045",
+   "n": "Clinpro 5000 vanilla mint",
+   "p": "Tubo 4 oz",
+   "cat": "Preventivo",
+   "h": 14.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-046",
+   "n": "Evacuation system cleaner",
+   "p": "Galón",
+   "cat": "Limpieza y desinfección",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-047",
+   "n": "Cubetas de foam (fluoruro)",
+   "p": "Paquete / 500",
+   "cat": "Preventivo",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-048",
+   "n": "Matrix bands Tofflemire, acero",
+   "p": "Paquete / 144",
+   "cat": "Restaurativa",
+   "h": 3.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-049",
+   "n": "Resina NexComp A2",
+   "p": "Unidad",
+   "cat": "Restaurativa",
+   "h": 3.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-050",
+   "n": "Desinfectante de superficie",
+   "p": "Galón",
+   "cat": "Limpieza y desinfección",
+   "h": 6.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-051",
+   "n": "Toalla de papel 6/800",
+   "p": "Caja",
+   "cat": "Limpieza y desinfección",
+   "h": 3.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-052",
+   "n": "Papel higiénico 96/500",
+   "p": "Caja",
+   "cat": "Limpieza y desinfección",
+   "h": 2.0,
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-053",
+   "n": "Putty (impresión)",
+   "p": "Express STD Putty (base + catalizador)",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-054",
+   "n": "Coronas prefabricadas (por medida)",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-055",
+   "n": "Protemp",
+   "p": "Protemp 4, cartucho (A1/A2/A3)",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-056",
+   "n": "Cemento temporero",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-057",
+   "n": "Cemento final de coronas (RelyX)",
+   "p": "RelyX U200 Automix, jeringa (A2)",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-058",
+   "n": "Kooliner",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-059",
+   "n": "Coe-Soft",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-060",
+   "n": "Coe-Comfort",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-061",
+   "n": "PIP (pasta indicadora de presión)",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-062",
+   "n": "Quick Check",
+   "p": "Unidad",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  }
+ ]
+}
