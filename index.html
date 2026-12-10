@@ -45,7 +45,7 @@ input[type=search],input[type=number],input[type=text],textarea{font:inherit;col
 .ln .q{font-weight:700;text-align:right}.ln .c{text-align:right;color:var(--mute);font-size:13px}.ln .w{grid-column:1/-1;font-size:12.5px;color:var(--warn)}
 .tr{border-left:4px solid var(--acc)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}.panel b{font-variant-numeric:tabular-nums}.panel .row{margin-top:8px}
-.ok-banner{background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
+.rl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:6px 0}.rl.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}.rl input{width:76px;text-align:center}.ok-banner{background:color-mix(in srgb,var(--ok) 16%,transparent);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
 .warn{background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:13.5px}
 h3{font-size:16px;margin:22px 0 6px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
@@ -64,6 +64,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 <div class="bar"><i id="barI"></i></div>
 </header>
 
+<div class="warn" id="alertBar" hidden></div>
 <section id="secScan">
 <div class="cam" id="cam" hidden><video id="video" playsinline muted></video><div class="frame"></div><div class="hint">Apunta al QR de la etiqueta</div></div>
 <button class="btn pri big" id="camBtn" style="margin-top:12px">Encender cámara</button>
@@ -95,6 +96,10 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 <h3>Pedidos en camino</h3>
 <div class="msg">Lo que ya pediste y todavía no llega. Mientras esté en camino, la app lo cuenta como si ya estuviera en la oficina y no lo vuelve a pedir.</div>
 <div id="onway"></div>
+<div class="panel" id="recv" hidden></div>
+<h3>Recepciones</h3>
+<div class="msg">Cada vez que completas una recepción queda guardado lo pedido, lo recibido y lo que falta.</div>
+<div id="recs"></div>
 <h3>Registro para auditoría</h3>
 <div class="msg">Cada vez que procedes con una compra se guarda una copia fija: conteo de cada oficina, traslados, orden y quién la hizo. No se puede editar.</div>
 <div class="msg" id="hMsg"></div>
@@ -155,13 +160,13 @@ setItems(EMBED);
 try{const c=JSON.parse(localStorage.getItem('qdg_data')||'null');if(c&&c.version>EMBED.version&&Array.isArray(c.items))setItems(c)}catch(e){}
 const KEY='qdg_v2', $=id=>document.getElementById(id);
 const OFF={aux:'Auxilio Mutuo',ces:'César González'};
-let S={counts:{},stamps:{},orders:[],cfg:{share:50,minp:10},office:'aux',recent:[],hist:[]};
+let S={counts:{},stamps:{},orders:[],receipts:[],cfg:{share:50,minp:10},office:'aux',recent:[],hist:[]};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(S,r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const cnt=(c,o)=>{const r=S.counts[c];return r&&r[o]!=null?r[o]:null};
-const STALE=7;
+const STALE=35;
 function age(c,o){const t=(S.stamps||{})[c+'|'+o];return t?Math.floor((Date.now()-t)/86400000):null}
 function incoming(c,o){let n=0;(S.orders||[]).forEach(r=>{if(!r.received){const l=r.lines.find(x=>x.c===c);if(l)n+=o==='aux'?l.A:l.C}});return n}
 function ecnt(c,o){const v=cnt(c,o);return v==null?null:v+incoming(c,o)}
@@ -359,15 +364,89 @@ async function shareRec(r){
 let procPartial=false;
 function renderOnway(){
   const L=$('onway');L.textContent='';const os=(S.orders||[]).filter(r=>!r.received);
-  if(!os.length){empty(L,'No hay pedidos en camino.');return}
+  if(!os.length){empty(L,'No hay pedidos en camino.')}
   os.forEach(r=>{const d=document.createElement('div');d.className='ln';
-    const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date;
-    const q=document.createElement('div');q.className='q';q.textContent=r.lines.length+' productos';
+    const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date+(r.partial?' · recibido parcial':'');
+    const q=document.createElement('div');q.className='q';q.textContent=r.lines.length+' por llegar';
     const s=document.createElement('div');s.className='code';s.textContent=r.lines.map(l=>l.n+' ×'+(l.A+l.C)).slice(0,4).join(', ')+(r.lines.length>4?'…':'');
     const bx=document.createElement('div');bx.className='row';bx.style.gridColumn='1/-1';
-    const b=document.createElement('button');b.className='btn';b.textContent='Marcar recibido';
-    b.onclick=()=>{if(b.dataset.s){r.received=true;save();renderFri()}else{b.dataset.s=1;b.textContent='Toca otra vez: ya llegó todo';}};
+    const b=document.createElement('button');b.className='btn pri';b.textContent='Recibir pedido';b.onclick=()=>openRecv(r.id);
     bx.appendChild(b);d.append(a,q,s,bx);L.appendChild(d)});
+  renderAlert();renderRecs();
+}
+function renderAlert(){
+  const bar=$('alertBar'),msgs=[];
+  (S.orders||[]).filter(r=>!r.received).forEach(r=>{
+    const days=Math.floor((Date.now()-new Date(r.date+'T12:00:00').getTime())/86400000);
+    if(r.partial)msgs.push('Pedido '+r.id+': faltan por llegar '+r.lines.length+' productos ('+r.lines.slice(0,3).map(l=>l.n+' ×'+(l.A+l.C)).join(', ')+(r.lines.length>3?'…':'')+').');
+    else if(days>=14)msgs.push('Pedido '+r.id+' lleva '+days+' días sin recibirse.')});
+  bar.hidden=!msgs.length;bar.textContent='';
+  msgs.forEach(t=>{const d=document.createElement('div');d.textContent=t;bar.appendChild(d)});
+  if(msgs.length){const b=document.createElement('button');b.className='btn';b.style.marginTop='6px';b.textContent='Ver pedidos en camino';b.onclick=()=>{view('Fri');$('onway').scrollIntoView({behavior:'smooth'})};bar.appendChild(b)}
+}
+function renderRecs(){
+  const L=$('recs');L.textContent='';const rs=S.receipts||[];
+  if(!rs.length){empty(L,'Todavía no hay recepciones registradas.');return}
+  rs.forEach(r=>{const d=document.createElement('div');d.className='ln';
+    const a=document.createElement('div');a.style.fontWeight='600';a.textContent=r.id+' · '+r.date;
+    const q=document.createElement('div');q.className='q';q.textContent=r.nPend?(r.nPend+' pendientes'):'completo';
+    const s=document.createElement('div');s.className='code';s.textContent='Pedido '+r.orderId+' · recibió: '+(r.who||'sin nombre');
+    const bx=document.createElement('div');bx.className='row';bx.style.gridColumn='1/-1';
+    const b=document.createElement('button');b.className='btn';b.textContent='Descargar';b.onclick=()=>dlFile('recepcion_'+r.id+'.csv',recvCsv(r));
+    const b2=document.createElement('button');b2.className='btn';b2.textContent='Compartir o copiar';b2.onclick=()=>shareText('recepcion_'+r.id+'.csv',recvCsv(r));
+    bx.append(b,b2);d.append(a,q,s,bx);L.appendChild(d)});
+}
+const RECV_H=['Recepción','Fecha','Recibió','Pedido','Código','Producto','Pedido (unidades)','Recibido','Pendiente','Estado'];
+function recvCsv(r){return [RECV_H].concat(r.rows).map(x=>x.map(csvq).join(',')).join('\\n')}
+async function shareText(name,csv){const m=$('hMsg');const txt='\\ufeff'+csv;
+  try{const f=new File([txt],name,{type:'text/csv'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);m.className='msg';m.textContent='Copiado como texto. Pégalo en un correo o mensaje.'}catch(e){m.className='msg bad';m.textContent='No se pudo compartir ni copiar. Usa Descargar.'}}
+function openRecv(orderId){
+  const r=S.orders.find(o=>o.id===orderId);if(!r)return;
+  const box=$('recv');box.hidden=false;box.textContent='';let forced=false;
+  const t=document.createElement('div');t.innerHTML='<b>Recibir pedido '+r.id+'</b>';box.appendChild(t);
+  const m=document.createElement('div');m.className='msg';m.textContent='Toca "Llegó" en cada producto que recibes. Si llegó una cantidad distinta, cámbiala. Lo que no marques quedará pendiente con alerta.';box.appendChild(m);
+  const st=r.lines.map(l=>({l,ok:false,q:l.A+l.C}));
+  const rowsEl=[];
+  st.forEach(s=>{const d=document.createElement('div');d.className='rl';
+    const n=document.createElement('div');n.innerHTML='<b></b><div class="code"></div>';n.firstChild.textContent=s.l.n;n.lastChild.textContent=s.l.c+' · pedido: '+(s.l.A+s.l.C)+' (Auxilio '+s.l.A+' · César '+s.l.C+')';
+    const q=document.createElement('input');q.type='number';q.min='0';q.step='0.5';q.value=s.q;q.setAttribute('aria-label','Cantidad recibida de '+s.l.n);q.oninput=()=>{s.q=Math.max(0,parseFloat(q.value)||0)};
+    const b=document.createElement('button');b.className='btn';b.textContent='Llegó';b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{s.ok=!s.ok;d.classList.toggle('on',s.ok);b.setAttribute('aria-pressed',s.ok);b.textContent=s.ok?'✓ Llegó':'Llegó'};
+    const w=document.createElement('div');w.className='row';w.append(q,b);
+    d.append(n,w);box.appendChild(d);rowsEl.push({s,d,b})});
+  const row0=document.createElement('div');row0.className='row';
+  const all=document.createElement('button');all.className='btn';all.textContent='Marcar todo como llegó';
+  all.onclick=()=>rowsEl.forEach(x=>{x.s.ok=true;x.d.classList.add('on');x.b.setAttribute('aria-pressed','true');x.b.textContent='✓ Llegó'});row0.appendChild(all);box.appendChild(row0);
+  const who=document.createElement('input');who.type='text';who.placeholder='Nombre de quien recibe';who.value=S.who||'';who.setAttribute('aria-label','Quien recibe');who.style.margin='8px 0';box.appendChild(who);
+  const warn=document.createElement('div');warn.className='warn';warn.hidden=true;box.appendChild(warn);
+  const row=document.createElement('div');row.className='row';
+  const go=document.createElement('button');go.className='btn pri';go.textContent='Marcar completado';
+  const cl=document.createElement('button');cl.className='btn';cl.textContent='Cerrar';cl.onclick=()=>{box.hidden=true};
+  go.onclick=()=>{
+    const w=who.value.trim();if(!w){who.focus();who.placeholder='Escribe tu nombre primero';return}
+    const pend=st.filter(s=>!s.ok);
+    if(pend.length&&!forced){forced=true;warn.hidden=false;warn.textContent='Faltan '+pend.length+' productos sin marcar: '+pend.slice(0,5).map(s=>s.l.n).join(', ')+(pend.length>5?'…':'')+'. Si completas ahora, quedarán pendientes con alerta.';go.textContent='Sí, completar con pendientes';return}
+    S.who=w;finishRecv(r,st,w)};
+  row.append(go,cl);box.appendChild(row);box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function finishRecv(r,st,who){
+  const date=new Date().toISOString().slice(0,10),n=(S.receipts||[]).filter(x=>x.date===date).length,id='REC-'+date+(n?'-'+(n+1):'');
+  const rows=[];let nPend=0;const keep=[];const notes=[];
+  st.forEach(s=>{const l=s.l,ord=l.A+l.C,got=s.ok?s.q:0;
+    let ra=Math.min(l.A,got),rc=Math.min(l.C,got-ra);const extra=got-ra-rc;if(extra>0)ra+=extra;
+    ['aux','ces'].forEach(o=>{const add=o==='aux'?ra:rc;if(add>0){if(cnt(l.c,o)!=null){S.counts[l.c][o]=cnt(l.c,o)+add;(S.stamps=S.stamps||{})[l.c+'|'+o]=Date.now()}else notes.push(l.n)}});
+    const left=Math.max(0,ord-got);
+    rows.push([id,date,who,r.id,l.c,l.n,ord,got,left,!s.ok?'no llegó':left>0?'parcial':'completo']);
+    if(left>0){nPend++;keep.push(Object.assign({},l,{A:Math.max(0,l.A-ra),C:Math.max(0,l.C-rc)}))}});
+  const rec={id,date,who,orderId:r.id,nPend,rows};
+  S.receipts=[rec].concat(S.receipts||[]).slice(0,104);
+  r.lines=keep;r.partial=keep.length>0;if(!keep.length){r.received=true;r.receivedDate=date}
+  save();$('recv').hidden=true;progress();renderFri();dlFile('recepcion_'+id+'.csv',recvCsv(rec));
+  const m=$('hMsg');m.className=nPend?'warn':'ok-banner';
+  m.textContent=nPend?('Recepción '+id+' registrada con '+nPend+' productos pendientes. Quedan en "Pedidos en camino" con alerta.'):('Recepción '+id+' completa. Se sumó lo recibido al conteo.');
+  if(notes.length)m.textContent+=' Recuenta estos productos, no tenían conteo previo: '+notes.slice(0,5).join(', ')+'.';
+  $('onway').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function openProc(){
   const box=$('proc');box.hidden=false;box.textContent='';
@@ -396,7 +475,7 @@ function confirmProc(who){
   let total=0;ord.forEach(x=>{total+=x.p.tot});
   const rec={id,date,who,total,dataVer:DATAVER,nOrd:ord.length,nTr:P.filter(x=>x.p.toC>0||x.p.toA>0).length,cfg:Object.assign({},S.cfg,{partial:procPartial}),rows:auditRows(P,id,date,who)};
   S.hist=[rec].concat(S.hist).slice(0,104);
-  S.orders=[{id,date,who,received:false,lines:ord.map(x=>({c:x.it.c,n:x.it.n,A:x.p.ordA,C:x.p.ordC}))}].concat(S.orders||[]).slice(0,52);
+  S.orders=[{id,date,who,received:false,lines:ord.map(x=>({c:x.it.c,n:x.it.n,A:x.p.ordA,C:x.p.ordC,oA:x.p.ordA,oC:x.p.ordC}))}].concat(S.orders||[]).slice(0,52);
   save();$('proc').hidden=true;renderFri();dlFile('orden_'+id+'.csv',recCsv(rec));
   const m=$('hMsg');m.className='ok-banner';m.textContent='Compra '+id+' registrada: '+ord.length+' productos. Está en "Pedidos en camino" para que no se vuelva a pedir. Si no ves el archivo descargado, toca "Compartir o copiar" en el registro.';
   $('hMsg').scrollIntoView({behavior:'smooth',block:'start'});
