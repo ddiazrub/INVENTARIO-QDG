@@ -127,6 +127,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 
 <div class="sheet" id="sheet" hidden>
 <h2 id="sName"></h2><span class="code" id="sCode"></span><div class="msg" id="sInfo"></div>
+<div class="row" style="margin:8px 0;gap:10px"><label>Meta Auxilio <input id="mA" type="number" min="0" step="0.5" style="width:80px"></label><label>Meta César <input id="mC" type="number" min="0" step="0.5" style="width:80px"></label></div><div class="msg">Cambia las metas si hace falta; se guardan al tocar Guardar y valen para las dos oficinas.</div>
 <label for="qty" class="msg">Cantidad que queda en <b id="sOff"></b> (unidades de compra, admite ½)</label>
 <div class="step"><button class="btn" id="minus" aria-label="Restar uno">−</button><input type="number" id="qty" inputmode="decimal" min="0" step="0.5"><button class="btn" id="plus" aria-label="Sumar uno">+</button></div>
 <div class="row"><button class="btn pri" id="save" style="flex:1">Guardar y seguir</button><button class="btn" id="cancel">Cancelar</button></div>
@@ -135,9 +136,19 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 const CFG={share:50,minp:10};
 function half(x){return Math.floor(x*2+1e-9)/2}
 // Pure planning for one product. A, C = counted quantities (null = not counted).
+function targets(it,cfg){
+  const a=it.mA!=null&&it.mA!=='', c=it.mC!=null&&it.mC!=='', h=+it.h||0;
+  let tA,tC;
+  if(a&&c){tA=+it.mA;tC=+it.mC}
+  else if(a){tA=+it.mA;tC=Math.max(0,h-tA)}
+  else if(c){tC=+it.mC;tA=Math.max(0,h-tC)}
+  else if(h){tA=Math.ceil(h*cfg.share/100);tC=h-tA}
+  else return null;
+  return {tA,tC,H:tA+tC,custom:a||c};
+}
 function plan(it,A,C,cfg){
-  if(!it.h)return{state:'sin-meta'};
-  const tA=Math.ceil(it.h*cfg.share/100), tC=it.h-tA;
+  const T=targets(it,cfg); if(!T||!T.H)return{state:'sin-meta'};
+  const tA=T.tA, tC=T.tC;
   let parcial=false;
   if(A==null||C==null){
     if(!cfg.partial||(A==null&&C==null))return{state:'falta',faltaA:A==null,faltaC:C==null};
@@ -147,7 +158,7 @@ function plan(it,A,C,cfg){
   const toC=half(Math.min(dC,sA)), toA=half(Math.min(dA,sC));
   const remA=dA-toA, remC=dC-toC, need=remA+remC;
   const k=Math.max(1,+it.k||1);
-  const thr=Math.max(it.h*cfg.minp/100,k*0.5,0.5);
+  const thr=Math.max(T.H*cfg.minp/100,k*0.5,0.5);
   let ordA=0,ordC=0,state='ok',packsN=0;
   if(need>0){
     if(need>=thr-1e-9||it.a){
@@ -158,7 +169,7 @@ function plan(it,A,C,cfg){
         const tot=Math.ceil(need-1e-9);
         ordA=Math.min(tot,Math.ceil(remA-1e-9)); ordC=tot-ordA;
       } else {
-        const packs=Math.ceil(need/k-1e-9), R=packs*k, S=R-need, shA=it.h?tA/it.h:0.5;
+        const packs=Math.ceil(need/k-1e-9), R=packs*k, S=R-need, shA=T.H?tA/T.H:0.5;
         const lo=Math.min(R,Math.ceil(remA-1e-9)), hi=Math.max(lo,R-Math.ceil(remC-1e-9));
         ordA=Math.min(hi,Math.max(lo,Math.ceil(remA+S*shA-1e-9))); ordC=R-ordA;
         packsN=packs;
@@ -168,7 +179,7 @@ function plan(it,A,C,cfg){
   }
   return{state,parcial,k,packs:packsN||(ordA+ordC),tA,tC,toC,toA,remA,remC,need,ordA,ordC,tot:ordA+ordC,over:(ordA+ordC)-need};
 }
-if(typeof module!=='undefined')module.exports={plan,half};
+if(typeof module!=='undefined')module.exports={plan,half,targets};
 
 const EMBED={"version": "2026-12-15a", "items": [{"c": "QDG-001", "n": "Guantes Nitrilo Small", "p": "Caja de 200 (10 cajas = 1 master de 2,000)", "cat": "Protección personal", "h": 30.0, "a": 1, "s": "1126766", "sn": "Cercano: Essentials Nitrile S, caja de 200. Se compra por master (10 cajas)", "k": 10, "kl": "master", "ku": "cajas"}, {"c": "QDG-002", "n": "Guantes Nitrilo Medium", "p": "Caja de 200 (10 cajas = 1 master de 2,000)", "cat": "Protección personal", "h": 60.0, "a": 1, "s": "1126767", "sn": "Cercano: Essentials Nitrile M, caja de 200. Se compra por master (10 cajas)", "k": 10, "kl": "master", "ku": "cajas"}, {"c": "QDG-003", "n": "Guantes Nitrilo Large", "p": "Caja de 200 (10 cajas = 1 master de 2,000)", "cat": "Protección personal", "h": 30.0, "a": 1, "s": "1126768", "sn": "Cercano: Essentials Nitrile L, caja de 200. Se compra por master (10 cajas)", "k": 10, "kl": "master", "ku": "cajas"}, {"c": "QDG-004", "n": "Mascarillas Level 3", "p": "Caja / B50", "cat": "Protección personal", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-005", "n": "Batas largas o cortas", "p": "Paquete de 10 (Valumax)", "cat": "Protección personal", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-006", "n": "Metricide / Glutaldeído", "p": "1 galón (CIDEX)", "cat": "Limpieza y desinfección", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-007", "n": "CaviWipes", "p": "Pote", "cat": "Limpieza y desinfección", "h": 24.0, "a": 0, "s": "6402805", "sn": "Metrex CaviWipes 160 ct (640-2805)"}, {"c": "QDG-008", "n": "Alcohol Isopropílico 70%", "p": "1 galón", "cat": "Limpieza y desinfección", "h": 4.0, "a": 0, "s": "1127068", "sn": "Alcohol 70% isopropílico, galón"}, {"c": "QDG-009", "n": "Bolsas de esterilizar", "p": "3½ x 5\" — paquete/200", "cat": "Esterilización", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-010", "n": "Prophy Angles", "p": "Caja / B100", "cat": "Preventivo", "h": 12.0, "a": 0, "s": ""}, {"c": "QDG-011", "n": "Prophy Paste", "p": "Jar", "cat": "Preventivo", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-012", "n": "Bite Wing Taps", "p": "Caja / B500", "cat": "Diagnóstico", "h": 8.0, "a": 0, "s": "1005811", "sn": "Bite wing tabs, 500/caja"}, {"c": "QDG-013", "n": "Servilletas baberos (Gris)", "p": "Paquete", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-014", "n": "Cotton Rolls", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-015", "n": "Cotton Swab", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-016", "n": "Tray Covers (Pink)", "p": "Caja", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-017", "n": "Salivadores Clear", "p": "Paquete / B100", "cat": "Desechables de operatorio", "h": 30.0, "a": 1, "s": "1004092", "sn": "Cercano: eyector clear con punta azul, bolsa de 100"}, {"c": "QDG-018", "n": "Vasos 5 oz", "p": "Caja 1,000 (grises)", "cat": "Desechables de operatorio", "h": 4.0, "a": 0, "s": "5703729", "sn": "Vasos 5 oz translúcidos, 1000/funda. Confirmar si hay gris"}, {"c": "QDG-019", "n": "ATP (papel articular)", "p": "Caja / B200", "cat": "Prostodoncia", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-020", "n": "Fluoruro", "p": "17 oz", "cat": "Preventivo", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-021", "n": "Agujas 30 Short", "p": "Caja", "cat": "Anestesia y agujas", "h": 12.0, "a": 1, "s": ""}, {"c": "QDG-022", "n": "Agujas 27/28 Long", "p": "Caja", "cat": "Anestesia y agujas", "h": 12.0, "a": 1, "s": ""}, {"c": "QDG-023", "n": "Itena Cemento Total CRAM", "p": "Jeringa", "cat": "Restaurativa", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-024", "n": "Itena Reflectys Composite", "p": "Unidad", "cat": "Restaurativa", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-025", "n": "Angelus Bio-C Temp 2g", "p": "Unidad / 2g", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-026", "n": "Alginato Cromopan Fast", "p": "1 libra", "cat": "Prostodoncia", "h": 9.0, "a": 1, "s": "1071241", "sn": "Kromopan 1 lb (bolsa). Confirmar que sea fast set"}, {"c": "QDG-027", "n": "Guttapercha Points 35/.04", "p": "Caja / 60 unidades", "cat": "Endodoncia", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-028", "n": "Dycal", "p": "Unidad", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": "2229788", "sn": "Dycal paquete estándar, tono Dentin. Marta: confirmar tono"}, {"c": "QDG-029", "n": "Piedra amarilla", "p": "Unidad", "cat": "Restaurativa", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-030", "n": "Resinas A1", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-031", "n": "Resinas A2", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-032", "n": "Resinas A3.5", "p": "Unidad", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-033", "n": "Bonding", "p": "5 ml", "cat": "Restaurativa", "h": 4.0, "a": 0, "s": ""}, {"c": "QDG-034", "n": "Lidocaine HCL 2% + EPI 1:100", "p": "Caja / B50", "cat": "Anestesia y agujas", "h": 20.0, "a": 0, "s": "4651205"}, {"c": "QDG-035", "n": "Orabloc 4% W/EPI 1:100,000", "p": "Caja / B50", "cat": "Anestesia y agujas", "h": 4.0, "a": 0, "s": "2290225", "sn": "Orabloc 4% 1:100,000"}, {"c": "QDG-036", "n": "Hi-Vac evacuadores 2 en 1", "p": "Bolsa / 100", "cat": "Desechables de operatorio", "h": 14.0, "a": 0, "s": ""}, {"c": "QDG-037", "n": "Espejos N.5 plano", "p": "Paquete / 12", "cat": "Instrumental", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-038", "n": "Fresa FG245 carburo", "p": "Unidad", "cat": "Restaurativa", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-039", "n": "Pouches de autoclave 3½ x 9\"", "p": "Caja / 200", "cat": "Esterilización", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-040", "n": "Tape de autoclave", "p": "Rollo", "cat": "Esterilización", "h": 8.0, "a": 0, "s": ""}, {"c": "QDG-041", "n": "Ortho Stone", "p": "Caja 50 lb", "cat": "Laboratorio", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-042", "n": "Crosstex Proback aqua", "p": "Unidad", "cat": "Desechables de operatorio", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-043", "n": "Light body (impresión)", "p": "Unidad", "cat": "Prostodoncia", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-044", "n": "Blu-Mousse Automix", "p": "Caja / 2 cartuchos", "cat": "Prostodoncia", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-045", "n": "Clinpro 5000 vanilla mint", "p": "Tubo 4 oz", "cat": "Preventivo", "h": 14.0, "a": 0, "s": ""}, {"c": "QDG-046", "n": "Evacuation system cleaner", "p": "Galón", "cat": "Limpieza y desinfección", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-047", "n": "Cubetas de foam (fluoruro)", "p": "Paquete / 500", "cat": "Preventivo", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-048", "n": "Matrix bands Tofflemire, acero", "p": "Paquete / 144", "cat": "Restaurativa", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-049", "n": "Resina NexComp A2", "p": "Unidad", "cat": "Restaurativa", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-050", "n": "Desinfectante de superficie", "p": "Galón", "cat": "Limpieza y desinfección", "h": 6.0, "a": 0, "s": ""}, {"c": "QDG-051", "n": "Toalla de papel 6/800", "p": "Caja", "cat": "Limpieza y desinfección", "h": 3.0, "a": 0, "s": ""}, {"c": "QDG-052", "n": "Papel higiénico 96/500", "p": "Caja", "cat": "Limpieza y desinfección", "h": 2.0, "a": 0, "s": ""}, {"c": "QDG-053", "n": "Putty (impresión)", "p": "Express STD Putty (base + catalizador)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-054", "n": "Coronas prefabricadas (por medida)", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-055", "n": "Protemp", "p": "Protemp 4, cartucho (A1/A2/A3)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-056", "n": "Cemento temporero", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-057", "n": "Cemento final de coronas (RelyX)", "p": "RelyX U200 Automix, jeringa (A2)", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-058", "n": "Kooliner", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": "3337765", "sn": "Kooliner paquete profesional"}, {"c": "QDG-059", "n": "Coe-Soft", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": "3333382", "sn": "Coe-Soft paquete profesional"}, {"c": "QDG-060", "n": "Coe-Comfort", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-061", "n": "PIP (pasta indicadora de presión)", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}, {"c": "QDG-062", "n": "Quick Check", "p": "Unidad", "cat": "Prostodoncia", "h": "", "a": 0, "s": ""}]};
 let ITEMS=EMBED.items,DATAVER=EMBED.version,byCode={};
@@ -177,7 +188,7 @@ setItems(EMBED);
 try{const c=JSON.parse(localStorage.getItem('qdg_data')||'null');if(c&&c.version>EMBED.version&&Array.isArray(c.items))setItems(c)}catch(e){}
 const KEY='qdg_v2', $=id=>document.getElementById(id);
 const OFF={aux:'Auxilio Mutuo',ces:'César González'};
-let S={counts:{},stamps:{},orders:[],receipts:[],cfg:{share:50,minp:10},office:'aux',recent:[],hist:[]};
+let S={counts:{},stamps:{},meta:{},orders:[],receipts:[],cfg:{share:50,minp:10},office:'aux',recent:[],hist:[]};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(S,r)}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{persist();if(window.schedSync)schedSync()};
@@ -190,7 +201,8 @@ function incoming(c,o){let n=0;(S.orders||[]).forEach(r=>{if(!r.received){const 
 function ecnt(c,o){const v=cnt(c,o);return v==null?null:v+incoming(c,o)}
 const packTxt=(it,x)=>{const k=+it.k||1;if(k<=1)return '';const n=x.packs,l=it.kl||'paquete';return '= '+n+' '+l+(n>1?'s':'')+' de '+k+' '+(it.ku||'cajas')};
 const big=it=>/master|50 lb|1,000|galón/i.test(it.p);
-function plans(partial){const cfg=Object.assign({},S.cfg,{partial:!!partial});return ITEMS.map(it=>({it,p:plan(it,ecnt(it.c,'aux'),ecnt(it.c,'ces'),cfg)}))}
+const withMeta=it=>{const m=(S.meta||{})[it.c];return m?Object.assign({},it,{mA:m.a,mC:m.c}):it};
+function plans(partial){const cfg=Object.assign({},S.cfg,{partial:!!partial});return ITEMS.map(it0=>{const it=withMeta(it0);return {it,p:plan(it,ecnt(it.c,'aux'),ecnt(it.c,'ces'),cfg)}})}
 
 // ---------- vistas ----------
 function view(v){
@@ -209,7 +221,8 @@ function openItem(it){
   cur=it;pauseScan=true;
   $('sName').textContent=it.n;$('sCode').textContent=it.c+' · '+it.p;$('sOff').textContent=OFF[S.office];
   const o=S.office==='aux'?'ces':'aux', ov=cnt(it.c,o);
-  const meta=it.h?Math.ceil(it.h*(S.office==='aux'?S.cfg.share:100-S.cfg.share)/100):null;
+  const T=targets(withMeta(it),S.cfg),meta=T?(S.office==='aux'?T.tA:T.tC):null;
+  $('mA').value=T?T.tA:'';$('mC').value=T?T.tC:'';
   $('sInfo').textContent=(meta!=null?'Meta aquí: '+meta+'. ':'Sin meta definida. ')+(ov!=null?OFF[o]+' tiene '+fmt(ov)+'.':OFF[o]+': sin contar.');
   const v=cnt(it.c,S.office);$('qty').value=v==null?'':v;$('sheet').hidden=false;
   setTimeout(()=>{$('qty').focus();$('qty').select()},50);
@@ -218,6 +231,8 @@ function closeSheet(){$('sheet').hidden=true;cur=null;setTimeout(()=>{pauseScan=
 $('save').onclick=()=>{
   if(!cur)return;const raw=$('qty').value;if(raw===''){$('qty').focus();return}
   const v=Math.max(0,Math.round(parseFloat(raw)*2)/2);if(isNaN(v))return;
+  {const T0=targets(withMeta(cur),S.cfg),a=$('mA').value,c=$('mC').value;
+   if(a!==''&&c!==''&&(!T0||+a!==T0.tA||+c!==T0.tC)){(S.meta=S.meta||{})[cur.c]={a:Math.max(0,+a),c:Math.max(0,+c),t:Date.now()}}}
   (S.counts[cur.c]=S.counts[cur.c]||{})[S.office]=v;(S.stamps=S.stamps||{})[cur.c+'|'+S.office]=Date.now();
   S.recent=[{c:cur.c,o:S.office,v},...S.recent.filter(r=>!(r.c===cur.c&&r.o===S.office))].slice(0,12);
   save();progress();renderRecent();if(!$('secList').hidden)renderList();closeSheet();
@@ -326,9 +341,9 @@ function renderFri(){
   const D=$('fDef');D.textContent='';
   P.filter(x=>x.p.state==='diferido').forEach(x=>line(D,x.it.n,'falta '+fmt(+x.p.need.toFixed(2)),x.it.c+' · menos del mínimo para pedir','',null));
   falta.forEach(x=>{const a=cnt(x.it.c,'aux'),c=cnt(x.it.c,'ces');let hint=null;
-    if(x.it.h){const tA=Math.ceil(x.it.h*S.cfg.share/100),tC=x.it.h-tA;
+    {const T=targets(x.it,S.cfg);if(T){const tA=T.tA,tC=T.tC;
       if(a!=null&&a<tA)hint='En Auxilio faltan '+fmt(tA-a)+' para su meta, sin contar lo que haya en César.';
-      if(c!=null&&c<tC)hint='En César faltan '+fmt(tC-c)+' para su meta, sin contar lo que haya en Auxilio.'}
+      if(c!=null&&c<tC)hint='En César faltan '+fmt(tC-c)+' para su meta, sin contar lo que haya en Auxilio.'}}
     line(D,x.it.n,'falta contar',x.it.c+' · Auxilio: '+(a==null?'—':fmt(a))+' · César: '+(c==null?'—':fmt(c)),(x.p.faltaA?'Auxilio ':'')+(x.p.faltaC?'César':''),hint)});
   if(!D.children.length)empty(D,'Nada diferido.');
   renderHist();
@@ -363,7 +378,7 @@ $('bReset').onclick=()=>{if($('bReset').dataset.s){S.counts={};S.recent=[];save(
 const AUD_H=['Registro','Fecha','Responsable','Código','SKU Henry Schein','Producto','Presentación','Cantidad por orden (meta total)','Meta Auxilio','Meta César','Conteo Auxilio','Conteo César','Traslado Auxilio→César','Traslado César→Auxilio','En camino Auxilio','En camino César','Pedir Auxilio','Pedir César','Total a pedir','Estado'];
 function auditRows(P,id,date,who){
   return P.filter(x=>x.p.state!=='sin-meta').map(x=>{const p=x.p,it=x.it;
-    return [id,date,who,it.c,it.s,it.n,it.p,it.h,p.tA==null?'':p.tA,p.tC==null?'':p.tC,cnt(it.c,'aux')==null?'':cnt(it.c,'aux'),cnt(it.c,'ces')==null?'':cnt(it.c,'ces'),p.toC||0,p.toA||0,incoming(it.c,'aux'),incoming(it.c,'ces'),p.ordA||0,p.ordC||0,p.tot||0,p.state+(p.parcial?' (parcial)':'')]});
+    return [id,date,who,it.c,it.s,it.n,it.p,(p.tA!=null?p.tA+p.tC:it.h),p.tA==null?'':p.tA,p.tC==null?'':p.tC,cnt(it.c,'aux')==null?'':cnt(it.c,'aux'),cnt(it.c,'ces')==null?'':cnt(it.c,'ces'),p.toC||0,p.toA||0,incoming(it.c,'aux'),incoming(it.c,'ces'),p.ordA||0,p.ordC||0,p.tot||0,p.state+(p.parcial?' (parcial)':'')]});
 }
 function recCsv(r){return [AUD_H].concat(r.rows).map(x=>x.map(csvq).join(',')).join('\n')}
 function renderHist(){renderOnway();
@@ -434,7 +449,7 @@ function openRecv(orderId){
   const rowsEl=[];
   const half2=x=>Math.round(x*2)/2;
   function suggest(l,total){
-    const it=byCode[l.c];const tA=it&&it.h?Math.ceil(it.h*S.cfg.share/100):0,tC=it&&it.h?it.h-tA:0;
+    const it=byCode[l.c];const T=it?targets(withMeta(it),S.cfg):null;const tA=T?T.tA:0,tC=T?T.tC:0;
     const pct=(o,t)=>{const v=cnt(l.c,o);return v==null||!t?1:v/t};
     const first=pct('aux',tA)<=pct('ces',tC)?'aux':'ces';
     const want={aux:l.A,ces:l.C};let got={aux:0,ces:0};let left=total;
@@ -533,6 +548,7 @@ const SY=S.sy=S.sy||{since:0,sj:{},tt:{}};
 const arrs={o:'orders',r:'receipts',h:'hist'};
 function local(){const out=[],now=Date.now();
   Object.keys(S.counts).forEach(c=>['aux','ces'].forEach(o=>{const v=S.counts[c]&&S.counts[c][o];if(v==null)return;const t=(S.stamps||{})[c+'|'+o]||0;const k='c/'+c+'|'+o,j=v+'@'+t;if(SY.sj[k]!==j)out.push({k,t,d:v,j})}));
+  Object.keys(S.meta||{}).forEach(c=>{const m=S.meta[c],k='m/'+c,j=JSON.stringify([m.a,m.c])+'@'+m.t;if(SY.sj[k]!==j)out.push({k,t:m.t,d:{a:m.a,c:m.c},j})});
   Object.keys(arrs).forEach(p=>(S[arrs[p]]||[]).forEach(x=>{const k=p+'/'+x.id,j=JSON.stringify(x);if(SY.sj[k]!==j){SY.tt[k]=now;out.push({k,t:now,d:x,j})}}));
   return out}
 function apply(es){let ch=0;
@@ -540,6 +556,9 @@ function apply(es){let ch=0;
     if(p==='c'){const m=e.k.slice(2).split('|'),c=m[0],o=m[1];const mine=(S.stamps||{})[c+'|'+o]||0;
       if(e.t>mine&&byCode[c]){(S.counts[c]=S.counts[c]||{})[o]=e.d;(S.stamps=S.stamps||{})[c+'|'+o]=e.t;SY.sj[e.k]=e.d+'@'+e.t;ch++}
       else if(e.t===mine)SY.sj[e.k]=e.d+'@'+e.t}
+    else if(p==='m'){const c=e.k.slice(2),mine=((S.meta||{})[c]||{}).t||0;
+      if(e.t>mine&&byCode[c]){(S.meta=S.meta||{})[c]={a:e.d.a,c:e.d.c,t:e.t};SY.sj[e.k]=JSON.stringify([e.d.a,e.d.c])+'@'+e.t;ch++}
+      else if(e.t===mine)SY.sj[e.k]=JSON.stringify([e.d.a,e.d.c])+'@'+e.t}
     else if(arrs[p]){const a=S[arrs[p]]=S[arrs[p]]||[],id=e.k.slice(2),i=a.findIndex(x=>x.id===id);
       if(i<0||e.t>(SY.tt[e.k]||0)){if(i<0)a.push(e.d);else a[i]=e.d;SY.tt[e.k]=e.t;SY.sj[e.k]=JSON.stringify(e.d);ch++}}});
   ['orders','receipts','hist'].forEach(n=>S[n].sort((a,b)=>(SY.tt[(n==='orders'?'o':n==='receipts'?'r':'h')+'/'+b.id]||0)-(SY.tt[(n==='orders'?'o':n==='receipts'?'r':'h')+'/'+a.id]||0)));
