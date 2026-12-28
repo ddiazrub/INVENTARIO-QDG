@@ -113,7 +113,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 <details><summary>Reglas del cálculo</summary>
 <p class="msg">La meta de cada producto es lo que se usa en 4 meses, por oficina. La orden pide lo que le falta a cada oficina para llegar a su meta, en paquetes completos. Hay una compra programada por periodo. Comprar antes requiere autorización y razón, llena todo al 100% y propone subir la meta de lo que se acabó.</p><div class='row' style='margin:8px 0'><label for='cic'>Meses entre compras programadas</label><input type='number' id='cic' min='1' max='4' step='1' style='width:80px'><button class='btn' id='cicGo'>Guardar</button></div><div class='msg' id='cicMsg'></div>
 </details>
-<details><summary>Copia de seguridad y arreglos</summary><p class="msg">La copia guarda en un archivo todo lo que hay en este teléfono: conteos, metas, órdenes y registros. Si este teléfono muestra números distintos al otro, vuelve a cargar.</p><div class="row"><button class="btn" id="bBak">Descargar copia</button><button class="btn" id="bReload">Volver a cargar del servidor</button></div><div class="msg" id="bkMsg"></div></details>
+<details><summary>Copia de seguridad y arreglos</summary><p class="msg">La copia guarda en un archivo todo lo que hay en este teléfono: conteos, metas, órdenes y registros. Si este teléfono muestra números distintos al otro, vuelve a cargar.</p><div class="row"><button class="btn" id="bBak">Descargar copia</button><button class="btn" id="bReload">Volver a cargar del servidor</button></div><p class="msg" style="margin-top:14px"><b>Empezar un conteo nuevo:</b> pone en cero los conteos de las dos oficinas y borra las fechas de vencimiento anotadas. No toca compras, recibos, historial ni metas. Antes baja una copia de seguridad.</p><div class="row"><button class="btn" id="bZero">Poner todos los conteos en cero</button></div><div class="msg" id="bkMsg"></div></details>
 </section>
 <p style="text-align:center"><button class="btn" id="bSyncNow">Sincronizar ahora</button></p>
 <p class="msg" id="ver" style="text-align:center;margin-top:30px"></p>
@@ -197,7 +197,7 @@ const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);
 const cnt=(c,o)=>{const r=S.counts[c];return r&&r[o]!=null?r[o]:null};
 const sNow=()=>Date.now()+(S.off||0); // hora del servidor, aunque el reloj del teléfono esté mal
 const STALE=35;
-function setCount(c,o,v){const k=c+'|'+o;(S.counts[c]=S.counts[c]||{})[o]=v;(S.stamps=S.stamps||{})[k]=Math.max(sNow(),(S.stamps[k]||0)+1)}
+function setCount(c,o,v){const k=c+'|'+o;(S.counts[c]=S.counts[c]||{})[o]=v;let t=Math.max(sNow(),((S.stamps=S.stamps||{})[k]||0)+1);if(RST(t))t++;S.stamps[k]=t}
 function age(c,o){const t=(S.stamps||{})[c+'|'+o];return t?Math.max(0,Math.floor((sNow()-t)/86400000)):null}
 function incoming(c,o){let n=0;(S.orders||[]).forEach(r=>{if(!r.received){const l=r.lines.find(x=>x.c===c);if(l)n+=o==='aux'?l.A:l.C}});return n}
 function ecnt(c,o){const v=good(c,o);return v==null?null:v+incoming(c,o)}
@@ -216,7 +216,8 @@ $('vScan').onclick=()=>view('Scan');$('vList').onclick=()=>view('List');$('vFri'
 function setOffice(o){S.office=o;save();$('oAux').setAttribute('aria-pressed',o==='aux');$('oCes').setAttribute('aria-pressed',o==='ces');progress();renderRecent();if(!$('secList').hidden)renderList()}
 $('oAux').onclick=()=>setOffice('aux');$('oCes').onclick=()=>setOffice('ces');
 const ym=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico',year:'numeric',month:'2-digit'}).format(new Date(t));
-const doneMonth=(c,o)=>{const t=(S.stamps||{})[c+'|'+o];return cnt(c,o)!=null&&!!t&&ym(t)===ym(sNow())};
+const RST=t=>t%1000===777; // marca de un conteo puesto en cero por el reinicio (no cuenta como contado)
+const doneMonth=(c,o)=>{const t=(S.stamps||{})[c+'|'+o];return cnt(c,o)!=null&&!!t&&!RST(t)&&ym(t)===ym(sNow())};
 let onlyLeft=false,fefo=false;
 function progress(){const n=ITEMS.filter(i=>doneMonth(i.c,S.office)).length;$('prog').textContent=n+' de '+ITEMS.length+' este mes';$('barI').style.width=(100*n/ITEMS.length)+'%'}
 
@@ -762,6 +763,19 @@ $('bReload').onclick=async()=>{const m=$('bkMsg');m.textContent='Primero subo lo
   const t0=sNow();if(!await sync()||local().some(e=>e.t>t0)){m.textContent='No pude conectar. No se tocó nada; inténtalo cuando haya internet.';return}
   S.counts={};S.stamps={};S.meta={};S.exp={};S.vc={};SY.since=0;Object.keys(SY.sj).forEach(k=>{if(k[0]==='c'||k[0]==='m')delete SY.sj[k]});
   const good=await sync();m.textContent=good?'Listo. Este teléfono tiene lo mismo que el servidor.':'Se cortó la conexión. Se terminará de cargar al volver el internet.';progress();renderRecent();renderFri()};
+let zeroArm=0;
+$('bZero').onclick=async()=>{const m=$('bkMsg'),b=$('bZero');
+  if(Date.now()-zeroArm>8000){zeroArm=Date.now();b.textContent='¿Seguro? Toca otra vez para poner TODO en cero';setTimeout(()=>{if(Date.now()-zeroArm>=8000)b.textContent='Poner todos los conteos en cero'},8200);return}
+  zeroArm=0;b.textContent='Poner todos los conteos en cero';m.textContent='Primero subo y bajo lo del servidor…';
+  if(!await window.fullSync()){m.textContent='No pude conectar con el servidor. No se tocó nada.';return}
+  $('bBak').click(); // copia de seguridad antes de borrar
+  const base=sNow();let n=0;
+  ITEMS.forEach(it=>['aux','ces'].forEach(o=>{const k=it.c+'|'+o;if(cnt(it.c,o)==null&&!(S.exp&&S.exp[k]&&(S.exp[k].l||[]).length))return;
+    (S.counts[it.c]=S.counts[it.c]||{})[o]=0;let t=Math.max(base,((S.stamps=S.stamps||{})[k]||0)+1);t=Math.floor(t/1000)*1000+777;if(t<=(S.stamps[k]||0))t+=1000;S.stamps[k]=t;
+    if(S.exp&&S.exp[k])S.exp[k]={l:[],t:Math.max(t,(S.exp[k].t||0)+1)};n++}));
+  const ok=await window.fullSync();
+  m.textContent=ok?'Listo: '+n+' conteos en cero. Se bajó una copia de seguridad. Cierra y abre la app en el otro teléfono.':'Quedó en este teléfono y se subirá solo cuando haya internet. No cuentes hasta que diga sincronizado.';
+  progress();renderRecent();renderFri();if(!$('secList').hidden)renderList()};
 // Sube y baja todo; solo da true si el servidor contestó.
 window.fullSync=async()=>{clearTimeout(timer);for(let i=0;busy&&i<150;i++)await new Promise(r=>setTimeout(r,100));return !busy&&await sync()};
 // Turno en el servidor: el primero que lo pide se lo queda, aunque el otro teléfono esté desfasado.
