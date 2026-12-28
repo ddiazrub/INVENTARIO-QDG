@@ -1,5 +1,5 @@
 {
- "version": "2026-12-28c",
+ "version": "2026-12-28d",
  "items": [
   {
    "c": "QDG-001",
@@ -12,7 +12,8 @@
    "sn": "Cercano: Essentials Nitrile S, caja de 200. Se compra por master (10 cajas)",
    "k": 10,
    "kl": "master",
-   "ku": "cajas"
+   "ku": "cajas",
+   "v": "age"
   },
   {
    "c": "QDG-002",
@@ -25,7 +26,8 @@
    "sn": "Cercano: Essentials Nitrile M, caja de 200. Se compra por master (10 cajas)",
    "k": 10,
    "kl": "master",
-   "ku": "cajas"
+   "ku": "cajas",
+   "v": "age"
   },
   {
    "c": "QDG-003",
@@ -38,7 +40,8 @@
    "sn": "Cercano: Essentials Nitrile L, caja de 200. Se compra por master (10 cajas)",
    "k": 10,
    "kl": "master",
-   "ku": "cajas"
+   "ku": "cajas",
+   "v": "age"
   },
   {
    "c": "QDG-004",
@@ -47,7 +50,9 @@
    "cat": "Protección personal",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no",
+   "vp": 1
   },
   {
    "c": "QDG-005",
@@ -56,7 +61,8 @@
    "cat": "Protección personal",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-006",
@@ -65,7 +71,8 @@
    "cat": "Limpieza y desinfección",
    "h": 8.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-007",
@@ -75,7 +82,8 @@
    "h": 24.0,
    "a": 0,
    "s": "6402805",
-   "sn": "Metrex CaviWipes 160 ct (640-2805)"
+   "sn": "Metrex CaviWipes 160 ct (640-2805)",
+   "v": "exp"
   },
   {
    "c": "QDG-008",
@@ -85,7 +93,8 @@
    "h": 4.0,
    "a": 0,
    "s": "1127068",
-   "sn": "Alcohol 70% isopropílico, galón"
+   "sn": "Alcohol 70% isopropílico, galón",
+   "v": "exp"
   },
   {
    "c": "QDG-009",
@@ -94,7 +103,9 @@
    "cat": "Esterilización",
    "h": 8.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no",
+   "vp": 1
   },
   {
    "c": "QDG-010",
@@ -103,7 +114,8 @@
    "cat": "Preventivo",
    "h": 12.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-011",
@@ -112,7 +124,8 @@
    "cat": "Preventivo",
    "h": 8.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-012",
@@ -122,7 +135,8 @@
    "h": 8.0,
    "a": 0,
    "s": "1005811",
-   "sn": "Bite wing tabs, 500/caja"
+   "sn": "Bite wing tabs, 500/caja",
+   "v": "no"
   },
   {
    "c": "QDG-013",
@@ -131,7 +145,8 @@
    "cat": "Desechables de operatorio",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-014",
@@ -140,7 +155,8 @@
    "cat": "Desechables de operatorio",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-015",
@@ -149,7 +165,8 @@
    "cat": "Desechables de operatorio",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-016",
@@ -158,7 +175,8 @@
    "cat": "Desechables de operatorio",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-017",
@@ -168,7 +186,8 @@
    "h": 30.0,
    "a": 1,
    "s": "1004092",
-   "sn": "Cercano: eyector clear con punta azul, bolsa de 100"
+   "sn": "Cercano: eyector clear con punta azul, bolsa de 100",
+   "v": "no"
   },
   {
    "c": "QDG-018",
@@ -178,7 +197,8 @@
    "h": 4.0,
    "a": 0,
    "s": "5703729",
-   "sn": "Vasos 5 oz translúcidos, 1000/funda. Confirmar si hay gris"
+   "sn": "Vasos 5 oz translúcidos, 1000/funda. Confirmar si hay gris",
+   "v": "no"
   },
   {
    "c": "QDG-019",
@@ -187,7 +207,8 @@
    "cat": "Prostodoncia",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-020",
@@ -196,7 +217,8 @@
    "cat": "Preventivo",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-021",
@@ -205,7 +227,9 @@
    "cat": "Anestesia y agujas",
    "h": 12.0,
    "a": 1,
-   "s": ""
+   "s": "",
+   "v": "exp",
+   "vp": 1
   },
   {
    "c": "QDG-022",
@@ -214,7 +238,9 @@
    "cat": "Anestesia y agujas",
    "h": 12.0,
    "a": 1,
-   "s": ""
+   "s": "",
+   "v": "exp",
+   "vp": 1
   },
   {
    "c": "QDG-023",
@@ -223,7 +249,8 @@
    "cat": "Restaurativa",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-024",
@@ -232,7 +259,8 @@
    "cat": "Restaurativa",
    "h": 8.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-025",
@@ -241,7 +269,8 @@
    "cat": "Restaurativa",
    "h": 2.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-026",
@@ -251,7 +280,9 @@
    "h": 9.0,
    "a": 1,
    "s": "1071241",
-   "sn": "Kromopan 1 lb (bolsa). Confirmar que sea fast set"
+   "sn": "Kromopan 1 lb (bolsa). Confirmar que sea fast set",
+   "v": "no",
+   "vp": 1
   },
   {
    "c": "QDG-027",
@@ -260,7 +291,9 @@
    "cat": "Endodoncia",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp",
+   "vp": 1
   },
   {
    "c": "QDG-028",
@@ -270,7 +303,8 @@
    "h": 2.0,
    "a": 0,
    "s": "2229788",
-   "sn": "Dycal paquete estándar, tono Dentin. Confirmar tono"
+   "sn": "Dycal paquete estándar, tono Dentin. Confirmar tono",
+   "v": "exp"
   },
   {
    "c": "QDG-029",
@@ -279,7 +313,9 @@
    "cat": "Restaurativa",
    "h": 2.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp",
+   "vp": 1
   },
   {
    "c": "QDG-030",
@@ -288,7 +324,8 @@
    "cat": "Restaurativa",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-031",
@@ -297,7 +334,8 @@
    "cat": "Restaurativa",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-032",
@@ -306,7 +344,8 @@
    "cat": "Restaurativa",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-033",
@@ -315,7 +354,8 @@
    "cat": "Restaurativa",
    "h": 4.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-034",
@@ -324,7 +364,8 @@
    "cat": "Anestesia y agujas",
    "h": 20.0,
    "a": 0,
-   "s": "4651205"
+   "s": "4651205",
+   "v": "exp"
   },
   {
    "c": "QDG-035",
@@ -334,7 +375,8 @@
    "h": 4.0,
    "a": 0,
    "s": "2290225",
-   "sn": "Orabloc 4% 1:100,000"
+   "sn": "Orabloc 4% 1:100,000",
+   "v": "exp"
   },
   {
    "c": "QDG-036",
@@ -343,7 +385,8 @@
    "cat": "Desechables de operatorio",
    "h": 14.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-037",
@@ -352,7 +395,8 @@
    "cat": "Instrumental",
    "h": 3.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-038",
@@ -361,7 +405,8 @@
    "cat": "Restaurativa",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-039",
@@ -370,7 +415,9 @@
    "cat": "Esterilización",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no",
+   "vp": 1
   },
   {
    "c": "QDG-040",
@@ -379,7 +426,9 @@
    "cat": "Esterilización",
    "h": 8.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no",
+   "vp": 1
   },
   {
    "c": "QDG-041",
@@ -388,7 +437,9 @@
    "cat": "Laboratorio",
    "h": 2.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp",
+   "vp": 1
   },
   {
    "c": "QDG-042",
@@ -397,7 +448,8 @@
    "cat": "Desechables de operatorio",
    "h": 3.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-043",
@@ -406,7 +458,8 @@
    "cat": "Prostodoncia",
    "h": 2.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-044",
@@ -415,7 +468,8 @@
    "cat": "Prostodoncia",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-045",
@@ -424,7 +478,8 @@
    "cat": "Preventivo",
    "h": 14.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-046",
@@ -433,7 +488,9 @@
    "cat": "Limpieza y desinfección",
    "h": 2.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp",
+   "vp": 1
   },
   {
    "c": "QDG-047",
@@ -442,7 +499,8 @@
    "cat": "Preventivo",
    "h": 2.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-048",
@@ -451,7 +509,8 @@
    "cat": "Restaurativa",
    "h": 3.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-049",
@@ -460,7 +519,8 @@
    "cat": "Restaurativa",
    "h": 3.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-050",
@@ -469,7 +529,8 @@
    "cat": "Limpieza y desinfección",
    "h": 6.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-051",
@@ -478,7 +539,8 @@
    "cat": "Limpieza y desinfección",
    "h": 3.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-052",
@@ -487,7 +549,8 @@
    "cat": "Limpieza y desinfección",
    "h": 2.0,
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-053",
@@ -496,7 +559,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-054",
@@ -505,7 +569,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-055",
@@ -514,7 +579,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-056",
@@ -523,7 +589,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-057",
@@ -532,7 +599,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-058",
@@ -542,7 +610,8 @@
    "h": "",
    "a": 0,
    "s": "3337765",
-   "sn": "Kooliner paquete profesional"
+   "sn": "Kooliner paquete profesional",
+   "v": "exp"
   },
   {
    "c": "QDG-059",
@@ -552,7 +621,8 @@
    "h": "",
    "a": 0,
    "s": "3333382",
-   "sn": "Coe-Soft paquete profesional"
+   "sn": "Coe-Soft paquete profesional",
+   "v": "exp"
   },
   {
    "c": "QDG-060",
@@ -561,7 +631,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-061",
@@ -570,7 +641,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-062",
@@ -579,7 +651,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-063",
@@ -588,7 +661,8 @@
    "cat": "Desechables de operatorio",
    "h": "",
    "a": 1,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-064",
@@ -597,7 +671,8 @@
    "cat": "Desechables de operatorio",
    "h": "",
    "a": 1,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-065",
@@ -606,7 +681,8 @@
    "cat": "Restaurativa",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no"
   },
   {
    "c": "QDG-066",
@@ -615,7 +691,8 @@
    "cat": "Restaurativa",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-067",
@@ -624,7 +701,8 @@
    "cat": "Preventivo",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-068",
@@ -633,7 +711,9 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "no",
+   "vp": 1
   },
   {
    "c": "QDG-069",
@@ -642,7 +722,8 @@
    "cat": "Prostodoncia",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-070",
@@ -651,7 +732,8 @@
    "cat": "Restaurativa",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   },
   {
    "c": "QDG-071",
@@ -660,7 +742,8 @@
    "cat": "Restaurativa",
    "h": "",
    "a": 0,
-   "s": ""
+   "s": "",
+   "v": "exp"
   }
  ],
  "proposal": {
