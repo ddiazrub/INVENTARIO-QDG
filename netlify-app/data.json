@@ -1,5 +1,5 @@
 {
- "version": "2026-12-28a",
+ "version": "2026-12-28c",
  "items": [
   {
    "c": "QDG-001",
@@ -580,6 +580,220 @@
    "h": "",
    "a": 0,
    "s": ""
+  },
+  {
+   "c": "QDG-063",
+   "n": "Gasas 2x2",
+   "p": "Paquete / 200",
+   "cat": "Desechables de operatorio",
+   "h": "",
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-064",
+   "n": "Gasas 4x4",
+   "p": "Paquete / 200",
+   "cat": "Desechables de operatorio",
+   "h": "",
+   "a": 1,
+   "s": ""
+  },
+  {
+   "c": "QDG-065",
+   "n": "Microbrush",
+   "p": "Paquete / 100",
+   "cat": "Restaurativa",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-066",
+   "n": "Etching (ácido grabador)",
+   "p": "Caja",
+   "cat": "Restaurativa",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-067",
+   "n": "Barniz de fluoruro",
+   "p": "Paquete",
+   "cat": "Preventivo",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-068",
+   "n": "Hilo retractor",
+   "p": "Frasco",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-069",
+   "n": "Hemostático para retracción (Hemodent)",
+   "p": "Frasco",
+   "cat": "Prostodoncia",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-070",
+   "n": "Filtek Universal A2",
+   "p": "Jeringa",
+   "cat": "Restaurativa",
+   "h": "",
+   "a": 0,
+   "s": ""
+  },
+  {
+   "c": "QDG-071",
+   "n": "Filtek Universal A3",
+   "p": "Jeringa",
+   "cat": "Restaurativa",
+   "h": "",
+   "a": 0,
+   "s": ""
   }
- ]
+ ],
+ "proposal": {
+  "id": "2026-12-inicial",
+  "fecha": "2026-12-28",
+  "resumen": "Metas para 4 meses. Las marcadas \"estimado\" no tienen dato de consumo: corrige el número antes de aplicar.",
+  "cambios": [
+   {
+    "c": "QDG-053",
+    "mA": 0,
+    "mC": 0,
+    "por": "Con el escáner ya no hace falta pedir"
+   },
+   {
+    "c": "QDG-054",
+    "mA": 20,
+    "mC": 10,
+    "por": "Estimado, por confirmar. Unidades; había unas 30 en Auxilio en julio"
+   },
+   {
+    "c": "QDG-055",
+    "mA": 3,
+    "mC": 2,
+    "por": "Estimado, por confirmar. Había 3 en Auxilio en julio"
+   },
+   {
+    "c": "QDG-056",
+    "mA": 3,
+    "mC": 2,
+    "por": "Estimado, por confirmar. Había 2 pares en julio"
+   },
+   {
+    "c": "QDG-057",
+    "mA": 3,
+    "mC": 2,
+    "por": "Estimado, por confirmar. Muchas coronas fijas; había 1 en julio"
+   },
+   {
+    "c": "QDG-058",
+    "mA": 1,
+    "mC": 1,
+    "por": "Estimado, por confirmar."
+   },
+   {
+    "c": "QDG-059",
+    "mA": 1,
+    "mC": 1,
+    "por": "Estimado, por confirmar."
+   },
+   {
+    "c": "QDG-060",
+    "mA": 1,
+    "mC": 1,
+    "por": "Estimado, por confirmar."
+   },
+   {
+    "c": "QDG-061",
+    "mA": 1,
+    "mC": 1,
+    "por": "Estimado, por confirmar. Había 1 en julio"
+   },
+   {
+    "c": "QDG-062",
+    "mA": 1,
+    "mC": 1,
+    "por": "Estimado, por confirmar. En julio se anotó 1 por oficina"
+   },
+   {
+    "c": "QDG-063",
+    "mA": 8,
+    "mC": 8,
+    "por": "Estimado, por confirmar. Había 11 paquetes en Auxilio en julio"
+   },
+   {
+    "c": "QDG-064",
+    "mA": 3,
+    "mC": 8,
+    "por": "Estimado, por confirmar. Más en César por las cirugías grandes"
+   },
+   {
+    "c": "QDG-065",
+    "mA": 4,
+    "mC": 4,
+    "por": "Estimado, por confirmar. Había 6 paquetes en Auxilio en julio"
+   },
+   {
+    "c": "QDG-066",
+    "mA": 2,
+    "mC": 2,
+    "por": "Estimado, por confirmar. Había 5 cajas en Auxilio en julio"
+   },
+   {
+    "c": "QDG-067",
+    "mA": 1,
+    "mC": 1,
+    "por": "Estimado, por confirmar. Pocas limpiezas"
+   },
+   {
+    "c": "QDG-068",
+    "mA": 3,
+    "mC": 2,
+    "por": "Estimado, por confirmar. Con escáner todavía se retrae encía; había 3 en julio"
+   },
+   {
+    "c": "QDG-069",
+    "mA": 2,
+    "mC": 1,
+    "por": "Estimado, por confirmar. Había 2 en Auxilio en julio"
+   },
+   {
+    "c": "QDG-070",
+    "mA": 3,
+    "mC": 3,
+    "por": "Según compra de oct 2026 (6)"
+   },
+   {
+    "c": "QDG-071",
+    "mA": 2,
+    "mC": 1,
+    "por": "Según compra de oct 2026 (3)"
+   },
+   {
+    "c": "QDG-026",
+    "mA": 2,
+    "mC": 2,
+    "por": "Baja de 9 a 4: con el escáner solo se mantiene algo de alginato"
+   },
+   {
+    "c": "QDG-043",
+    "mA": 0,
+    "mC": 0,
+    "por": "Con el escáner ya no hace falta pedir"
+   }
+  ]
+ }
 }
